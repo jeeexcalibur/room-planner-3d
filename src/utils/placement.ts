@@ -23,21 +23,24 @@ export function snapToGrid(value: number, step = GRID_SNAP_CM) {
   return Math.round(value / step) * step
 }
 
-function clampCenter(value: number, halfSize: number, halfRoom: number) {
-  if (halfSize >= halfRoom) return 0
-  return Math.min(halfRoom - halfSize, Math.max(halfSize - halfRoom, value))
+// Hanya titik tengah yang dijaga tetap di dalam lantai agar item tidak hilang dari pandangan.
+// Badan item boleh menembus dinding; deteksi tabrakan yang memberi peringatan.
+function clampCenter(value: number, halfRoom: number) {
+  return Math.min(halfRoom, Math.max(-halfRoom, value))
 }
 
+// Magnet dinding bekerja di kedua sisi permukaan dalam dinding (±WALL_SNAP_CM).
+// Di luar rentang itu item dilepas apa adanya, termasuk saat sudah melewati dinding.
 function getWallAlignedCenter(value: number, halfSize: number, halfRoom: number) {
   if (halfSize >= halfRoom) return null
 
   const gapToStart = value - halfSize + halfRoom
   const gapToEnd = halfRoom - value - halfSize
 
-  if (gapToStart <= WALL_SNAP_CM && gapToStart <= gapToEnd) {
+  if (Math.abs(gapToStart) <= WALL_SNAP_CM && Math.abs(gapToStart) <= Math.abs(gapToEnd)) {
     return halfSize - halfRoom
   }
-  if (gapToEnd <= WALL_SNAP_CM) {
+  if (Math.abs(gapToEnd) <= WALL_SNAP_CM) {
     return halfRoom - halfSize
   }
   return null
@@ -77,8 +80,8 @@ export function applyPlacement({
   const halfRoomWidth = roomWidth / 2
   const halfRoomLength = roomLength / 2
 
-  const clampX = (value: number) => clampCenter(value, halfX, halfRoomWidth)
-  const clampZ = (value: number) => clampCenter(value, halfZ, halfRoomLength)
+  const clampX = (value: number) => clampCenter(value, halfRoomWidth)
+  const clampZ = (value: number) => clampCenter(value, halfRoomLength)
 
   let nextX = clampX(x)
   let nextZ = clampZ(z)

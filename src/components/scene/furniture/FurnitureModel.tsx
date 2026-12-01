@@ -2,6 +2,7 @@ import { BeanBagModel } from './BeanBag'
 import { BedModel } from './Beds'
 import { BookshelfModel } from './Bookshelf'
 import { DeskModel } from './Desk'
+import { MiniFridgeModel } from './MiniFridge'
 import type { FurnitureModelProps } from './modelTypes'
 import { NightstandModel } from './Nightstand'
 import { OfficeChairModel } from './OfficeChair'
@@ -34,6 +35,8 @@ export function FurnitureModel({ furnitureId, ...props }: FurnitureModelSwitchPr
       return <NightstandModel {...props} />
     case 'bookshelf':
       return <BookshelfModel {...props} />
+    case 'mini-fridge':
+      return <MiniFridgeModel {...props} />
     case 'desk':
       return <DeskModel {...props} />
     case 'office-chair':

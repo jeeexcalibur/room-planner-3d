@@ -16,6 +16,7 @@ interface FurnitureLayerProps {
   items: FurnitureItem[]
   selectedId: string | null
   hoveredId: string | null
+  warningsByItem: Map<string, string[]>
   onSelectItem: (instanceId: string | null) => void
   onHoverStart: (instanceId: string) => void
   onHoverEnd: (instanceId: string) => void
@@ -29,6 +30,7 @@ export function FurnitureLayer({
   items,
   selectedId,
   hoveredId,
+  warningsByItem,
   onSelectItem,
   onHoverStart,
   onHoverEnd,
@@ -138,6 +140,7 @@ export function FurnitureLayer({
           item={item}
           isSelected={item.instanceId === selectedId}
           isHovered={item.instanceId === hoveredId}
+          warnings={warningsByItem.get(item.instanceId)}
           onSelect={onSelectItem}
           onHoverStart={onHoverStart}
           onHoverEnd={onHoverEnd}

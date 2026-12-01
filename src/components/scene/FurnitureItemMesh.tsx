@@ -1,15 +1,17 @@
 import { Html, Line } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
-import { useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { FurnitureItem } from '../../types/furniture'
 import { cmToMeters } from '../../utils/units'
 import { FurnitureModel } from './furniture/FurnitureModel'
+import { SCENE_COLORS } from './sceneConstants'
 
 interface FurnitureItemMeshProps {
   item: FurnitureItem
   isSelected: boolean
   isHovered: boolean
+  warnings: string[] | undefined
   onSelect: (instanceId: string) => void
   onHoverStart: (instanceId: string) => void
   onHoverEnd: (instanceId: string) => void
@@ -61,10 +63,28 @@ function FloorShadow({ width, depth }: FloorShadowProps) {
   )
 }
 
+const COLLISION_EMISSIVE = new THREE.Color(SCENE_COLORS.danger)
+const NO_EMISSIVE = new THREE.Color(0x000000)
+
+// Model tersusun dari banyak sub-mesh dengan material masing-masing; emissive tidak pernah
+// diatur lewat props, jadi aman di-override langsung tanpa bentrok dengan render R3F.
+function tintModel(root: THREE.Object3D, isColliding: boolean) {
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return
+    const materials = Array.isArray(object.material) ? object.material : [object.material]
+    for (const material of materials) {
+      if (!(material instanceof THREE.MeshStandardMaterial)) continue
+      material.emissive.copy(isColliding ? COLLISION_EMISSIVE : NO_EMISSIVE)
+      material.emissiveIntensity = isColliding ? 0.42 : 1
+    }
+  })
+}
+
 export function FurnitureItemMesh({
   item,
   isSelected,
   isHovered,
+  warnings,
   onSelect,
   onHoverStart,
   onHoverEnd,
@@ -74,8 +94,19 @@ export function FurnitureItemMesh({
   const height = cmToMeters(item.height)
   const depth = cmToMeters(item.depth)
   const rotation = (item.rotationY * Math.PI) / 180
-  const showOutline = isSelected || isHovered
-  const outlineColor = isSelected ? '#a24627' : '#6f6659'
+  const isColliding = Boolean(warnings?.length)
+  const showOutline = isSelected || isHovered || isColliding
+  const outlineColor = isColliding
+    ? SCENE_COLORS.danger
+    : isSelected
+      ? SCENE_COLORS.accent
+      : SCENE_COLORS.muted
+  const modelRef = useRef<THREE.Group>(null)
+
+  // Tanpa deps: sub-mesh bisa berganti saat model/ukuran berubah, jadi tint diulang tiap render.
+  useLayoutEffect(() => {
+    if (modelRef.current) tintModel(modelRef.current, isColliding)
+  })
 
   const outlinePoints = useMemo(() => {
     const padding = Math.min(0.025, Math.min(width, depth) * 0.035)
@@ -96,21 +127,40 @@ export function FurnitureItemMesh({
     <group position={[cmToMeters(item.x), 0, cmToMeters(item.z)]} rotation={[0, rotation, 0]}>
       <FloorShadow width={width} depth={depth} />
 
-      <FurnitureModel
-        furnitureId={item.furnitureId}
-        width={width}
-        height={height}
-        depth={depth}
-        color={item.color}
-      />
+      {isColliding && (
+        <mesh
+          position={[0, 0.005, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          raycast={() => undefined}
+          renderOrder={2}
+        >
+          <planeGeometry args={[width, depth]} />
+          <meshBasicMaterial
+            color={SCENE_COLORS.danger}
+            transparent
+            opacity={0.28}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+
+      <group ref={modelRef}>
+        <FurnitureModel
+          furnitureId={item.furnitureId}
+          width={width}
+          height={height}
+          depth={depth}
+          color={item.color}
+        />
+      </group>
 
       {showOutline && (
         <Line
           points={outlinePoints}
           color={outlineColor}
-          lineWidth={isSelected ? 2 : 1.25}
+          lineWidth={isSelected || isColliding ? 2 : 1.25}
           transparent
-          opacity={isSelected ? 0.95 : 0.55}
+          opacity={isSelected || isColliding ? 0.95 : 0.55}
           depthWrite={false}
           renderOrder={3}
           raycast={() => undefined}
@@ -138,7 +188,7 @@ export function FurnitureItemMesh({
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      {showOutline && (
+      {(isSelected || isHovered) && (
         <Html
           position={[0, height + 0.18, 0]}
           center
@@ -147,13 +197,18 @@ export function FurnitureItemMesh({
         >
           <div
             className={`whitespace-nowrap rounded-md border bg-surface/95 px-2.5 py-1.5 text-center shadow-[0_8px_20px_-14px_rgba(38,34,29,0.7)] ${
-              isSelected ? 'border-accent/60' : 'border-line-strong'
+              isColliding ? 'border-danger' : isSelected ? 'border-accent/60' : 'border-line-strong'
             }`}
           >
             <p className='text-[11px] font-semibold leading-tight text-ink'>{item.name}</p>
             <p className='mt-0.5 text-[10px] leading-tight tabular-nums text-muted'>
               {item.width} {'\u00D7'} {item.depth} {'\u00D7'} {item.height} cm
             </p>
+            {warnings?.map((warning) => (
+              <p key={warning} className='mt-1 text-[10px] font-semibold leading-tight text-danger'>
+                {warning}
+              </p>
+            ))}
           </div>
         </Html>
       )}

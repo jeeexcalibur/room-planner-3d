@@ -6,6 +6,7 @@ import { RulerDivider } from './RulerDivider'
 interface FurnitureCatalogPanelProps {
   items: FurnitureItem[]
   selectedItem: FurnitureItem | null
+  selectedWarnings: string[] | undefined
   gridSnap: boolean
   wallSnap: boolean
   onAdd: (preset: FurniturePreset) => void
@@ -89,6 +90,7 @@ function PresetButton({ preset, onAdd }: PresetButtonProps) {
 export function FurnitureCatalogPanel({
   items,
   selectedItem,
+  selectedWarnings,
   gridSnap,
   wallSnap,
   onAdd,
@@ -215,6 +217,15 @@ export function FurnitureCatalogPanel({
                 <p className='mt-0.5 text-[11px] tabular-nums text-muted'>
                   {selectedItem.width} {'\u00D7'} {selectedItem.depth} {'\u00D7'} {selectedItem.height} cm
                 </p>
+                {selectedWarnings && selectedWarnings.length > 0 && (
+                  <ul className='mt-2 space-y-1 rounded-md border border-danger/40 bg-danger-soft px-2.5 py-2'>
+                    {selectedWarnings.map((warning) => (
+                      <li key={warning} className='text-[11px] font-semibold leading-snug text-danger'>
+                        {warning}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <div className='mt-3 grid grid-cols-2 gap-2'>
                   <button
                     type='button'

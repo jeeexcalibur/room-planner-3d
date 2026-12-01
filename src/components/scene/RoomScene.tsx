@@ -2,17 +2,26 @@ import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { FurnitureItem } from '../../types/furniture'
+import type { Door, RoomWindow } from '../../types/layout'
 import type { CameraView, RoomDimensions } from '../../types/room'
 import { CAMERA_FOV } from '../../utils/camera'
 import { CameraRig } from './CameraRig'
+import { DoorMesh } from './DoorMesh'
 import { FurnitureLayer } from './FurnitureLayer'
 import { Room } from './Room'
+import { WallLabels } from './WallLabels'
+import { WindowMesh } from './WindowMesh'
 
 interface RoomSceneProps {
   dimensions: RoomDimensions
   view: CameraView
   requestKey: number
   items: FurnitureItem[]
+  doors: Door[]
+  windows: RoomWindow[]
+  warningsByItem: Map<string, string[]>
+  blockedDoorIds: Set<string>
+  activeOpeningId: string | null
   selectedId: string | null
   hoveredId: string | null
   isDragging: boolean
@@ -28,6 +37,11 @@ export function RoomScene({
   view,
   requestKey,
   items,
+  doors,
+  windows,
+  warningsByItem,
+  blockedDoorIds,
+  activeOpeningId,
   selectedId,
   hoveredId,
   isDragging,
@@ -59,10 +73,29 @@ export function RoomScene({
         <directionalLight color='#fff8ec' position={[0, 4, 8]} intensity={0.22} />
 
         <Room dimensions={dimensions} onFloorPointerDown={() => onSelectItem(null)} />
+        <WallLabels dimensions={dimensions} />
+        {doors.map((door) => (
+          <DoorMesh
+            key={door.id}
+            door={door}
+            dimensions={dimensions}
+            isBlocked={blockedDoorIds.has(door.id)}
+            isActive={door.id === activeOpeningId}
+          />
+        ))}
+        {windows.map((opening) => (
+          <WindowMesh
+            key={opening.id}
+            opening={opening}
+            dimensions={dimensions}
+            isActive={opening.id === activeOpeningId}
+          />
+        ))}
         <FurnitureLayer
           items={items}
           selectedId={selectedId}
           hoveredId={hoveredId}
+          warningsByItem={warningsByItem}
           onSelectItem={onSelectItem}
           onHoverStart={onHoverStart}
           onHoverEnd={onHoverEnd}

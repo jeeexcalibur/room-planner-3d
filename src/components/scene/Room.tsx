@@ -2,8 +2,9 @@ import { Edges, Grid, Line } from '@react-three/drei'
 import * as THREE from 'three'
 import type { RoomDimensions } from '../../types/room'
 import { cmToMeters } from '../../utils/units'
+import { WALL_THICKNESS_CM } from './sceneConstants'
 
-const WALL_THICKNESS = 0.04
+const WALL_THICKNESS = cmToMeters(WALL_THICKNESS_CM)
 const WALL_COLOR = '#e2d8c8'
 const WALL_OPACITY = 0.15
 const WALL_EDGE_COLOR = '#8b7f6f'

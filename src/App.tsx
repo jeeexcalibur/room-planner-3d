@@ -1,57 +1,52 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RoomScene } from './components/scene/RoomScene'
+import { CollisionBanner } from './components/ui/CollisionBanner'
+import { DraftNotice } from './components/ui/DraftNotice'
 import { FurnitureCatalogPanel } from './components/ui/FurnitureCatalogPanel'
 import { MobileSelectionBar } from './components/ui/MobileSelectionBar'
+import { OpeningsEditor } from './components/ui/OpeningsEditor'
 import { RoomControlsPanel } from './components/ui/RoomControlsPanel'
-import type { FurnitureItem, FurniturePreset } from './types/furniture'
-import type { CameraView, RoomDimensionKey, RoomDimensions } from './types/room'
-import { DEFAULT_ROOM_DIMENSIONS } from './types/room'
-import { applyPlacement, getSpawnOffset, rotateClockwise } from './utils/placement'
-
-function createInstanceId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
-  }
-  return `item-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
-}
+import { useRoomPlanner } from './state/useRoomPlanner'
+import type { FurniturePreset } from './types/furniture'
+import type { CameraView } from './types/room'
+import { detectCollisions } from './utils/collision'
 
 function App() {
-  const [dimensions, setDimensions] = useState<RoomDimensions>(DEFAULT_ROOM_DIMENSIONS)
+  const planner = useRoomPlanner()
+  const { dimensions, layout } = planner
+  const { doors, windows, items } = layout
+
   const [view, setView] = useState<CameraView>('perspective')
   const [cameraRequest, setCameraRequest] = useState(0)
-  const [items, setItems] = useState<FurnitureItem[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [activeOpeningId, setActiveOpeningId] = useState<string | null>(null)
   const [gridSnap, setGridSnap] = useState(true)
   const [wallSnap, setWallSnap] = useState(true)
   const [isDragging, setIsDragging] = useState(false)
 
   const selectedItem = items.find((item) => item.instanceId === selectedId) ?? null
 
-  const updateDimension = useCallback(
-    (key: RoomDimensionKey, value: number) => {
-      const nextDimensions = { ...dimensions, [key]: value }
-      setDimensions(nextDimensions)
-      setItems((current) =>
-        current.map((item) => {
-          const placed = applyPlacement({
-            x: item.x,
-            z: item.z,
-            width: item.width,
-            depth: item.depth,
-            rotationY: item.rotationY,
-            roomWidth: nextDimensions.roomWidth,
-            roomLength: nextDimensions.roomLength,
-            gridSnap: false,
-            wallSnap: false,
-          })
-          if (placed.x === item.x && placed.z === item.z) return item
-          return { ...item, x: placed.x, z: placed.z }
-        }),
-      )
-    },
-    [dimensions],
+  const collisions = useMemo(
+    () =>
+      detectCollisions({
+        roomWidth: dimensions.roomWidth,
+        roomLength: dimensions.roomLength,
+        doors,
+        items,
+      }),
+    [dimensions.roomLength, dimensions.roomWidth, doors, items],
   )
+
+  const blockedDoorIds = useMemo(
+    () =>
+      new Set(
+        collisions.warnings.flatMap((warning) => (warning.doorId ? [warning.doorId] : [])),
+      ),
+    [collisions],
+  )
+
+  const { addItem, moveItem, rotateItem, deleteItem } = planner
 
   const changeView = useCallback((nextView: CameraView) => {
     setView(nextView)
@@ -60,99 +55,28 @@ function App() {
 
   const addFurniture = useCallback(
     (preset: FurniturePreset) => {
-      const instanceId = createInstanceId()
-      setItems((current) => {
-        const spawn = getSpawnOffset(current.length)
-        const placed = applyPlacement({
-          x: spawn.x,
-          z: spawn.z,
-          width: preset.width,
-          depth: preset.depth,
-          rotationY: 0,
-          roomWidth: dimensions.roomWidth,
-          roomLength: dimensions.roomLength,
-          gridSnap,
-          wallSnap,
-        })
-        const nextItem: FurnitureItem = {
-          instanceId,
-          furnitureId: preset.id,
-          name: preset.name,
-          width: preset.width,
-          depth: preset.depth,
-          height: preset.height,
-          color: preset.color,
-          isFloorRug: preset.isFloorRug,
-          x: placed.x,
-          z: placed.z,
-          rotationY: 0,
-        }
-        return [...current, nextItem]
-      })
-      setSelectedId(instanceId)
+      setSelectedId(addItem(preset, { gridSnap, wallSnap }))
     },
-    [dimensions, gridSnap, wallSnap],
+    [addItem, gridSnap, wallSnap],
   )
 
-  const moveItem = useCallback(
+  const moveFurniture = useCallback(
     (instanceId: string, x: number, z: number) => {
-      setItems((current) => {
-        let changed = false
-        const next = current.map((item) => {
-          if (item.instanceId !== instanceId) return item
-          const placed = applyPlacement({
-            x,
-            z,
-            width: item.width,
-            depth: item.depth,
-            rotationY: item.rotationY,
-            roomWidth: dimensions.roomWidth,
-            roomLength: dimensions.roomLength,
-            gridSnap,
-            wallSnap,
-          })
-          if (placed.x === item.x && placed.z === item.z) return item
-          changed = true
-          return { ...item, x: placed.x, z: placed.z }
-        })
-        return changed ? next : current
-      })
+      moveItem(instanceId, x, z, { gridSnap, wallSnap })
     },
-    [dimensions, gridSnap, wallSnap],
+    [gridSnap, moveItem, wallSnap],
   )
 
   const rotateSelected = useCallback(() => {
-    if (!selectedId) return
-    setItems((current) =>
-      current.map((item) => {
-        if (item.instanceId !== selectedId) return item
-        const rotationY = rotateClockwise(item.rotationY)
-        const placed = applyPlacement({
-          x: item.x,
-          z: item.z,
-          width: item.width,
-          depth: item.depth,
-          rotationY,
-          roomWidth: dimensions.roomWidth,
-          roomLength: dimensions.roomLength,
-          gridSnap,
-          wallSnap,
-        })
-        return { ...item, rotationY, x: placed.x, z: placed.z }
-      }),
-    )
-  }, [dimensions, gridSnap, selectedId, wallSnap])
+    if (selectedId) rotateItem(selectedId, { gridSnap, wallSnap })
+  }, [gridSnap, rotateItem, selectedId, wallSnap])
 
   const deleteSelected = useCallback(() => {
     if (!selectedId) return
-    setItems((current) => current.filter((item) => item.instanceId !== selectedId))
+    deleteItem(selectedId)
     setSelectedId(null)
     setHoveredId((current) => (current === selectedId ? null : current))
-  }, [selectedId])
-
-  const selectItem = useCallback((instanceId: string | null) => {
-    setSelectedId(instanceId)
-  }, [])
+  }, [deleteItem, selectedId])
 
   const hoverItem = useCallback((instanceId: string) => {
     setHoveredId(instanceId)
@@ -160,18 +84,6 @@ function App() {
 
   const endHover = useCallback((instanceId: string) => {
     setHoveredId((current) => (current === instanceId ? null : current))
-  }, [])
-
-  const changeDragging = useCallback((dragging: boolean) => {
-    setIsDragging(dragging)
-  }, [])
-
-  const toggleGridSnap = useCallback(() => {
-    setGridSnap((current) => !current)
-  }, [])
-
-  const toggleWallSnap = useCallback(() => {
-    setWallSnap((current) => !current)
   }, [])
 
   useEffect(() => {
@@ -198,8 +110,9 @@ function App() {
         event.preventDefault()
         rotateSelected()
       } else if (key === 'delete' || key === 'backspace') {
+        if (!selectedId) return
         event.preventDefault()
-        if (selectedId) deleteSelected()
+        deleteSelected()
       }
     }
 
@@ -214,42 +127,63 @@ function App() {
         view={view}
         requestKey={cameraRequest}
         items={items}
+        doors={doors}
+        windows={windows}
+        warningsByItem={collisions.byItem}
+        blockedDoorIds={blockedDoorIds}
+        activeOpeningId={activeOpeningId}
         selectedId={selectedId}
         hoveredId={hoveredId}
         isDragging={isDragging}
-        onSelectItem={selectItem}
+        onSelectItem={setSelectedId}
         onHoverStart={hoverItem}
         onHoverEnd={endHover}
-        onMoveItem={moveItem}
-        onDraggingChange={changeDragging}
+        onMoveItem={moveFurniture}
+        onDraggingChange={setIsDragging}
       />
       <RoomControlsPanel
         dimensions={dimensions}
         view={view}
-        onDimensionChange={updateDimension}
+        openingCount={doors.length + windows.length}
+        openingsEditor={
+          <OpeningsEditor
+            dimensions={dimensions}
+            doors={doors}
+            windows={windows}
+            blockedDoorIds={blockedDoorIds}
+            activeId={activeOpeningId}
+            onActiveChange={setActiveOpeningId}
+            onAddDoor={planner.addDoor}
+            onUpdateDoor={planner.updateDoor}
+            onDeleteDoor={planner.deleteDoor}
+            onAddWindow={planner.addWindow}
+            onUpdateWindow={planner.updateWindow}
+            onDeleteWindow={planner.deleteWindow}
+          />
+        }
+        draftNotice={<DraftNotice loadStatus={planner.loadStatus} saveStatus={planner.saveStatus} />}
+        onDimensionChange={planner.updateDimension}
         onViewChange={changeView}
       />
       <FurnitureCatalogPanel
         items={items}
         selectedItem={selectedItem}
+        selectedWarnings={selectedId ? collisions.byItem.get(selectedId) : undefined}
         gridSnap={gridSnap}
         wallSnap={wallSnap}
         onAdd={addFurniture}
-        onToggleGridSnap={toggleGridSnap}
-        onToggleWallSnap={toggleWallSnap}
+        onToggleGridSnap={() => setGridSnap((current) => !current)}
+        onToggleWallSnap={() => setWallSnap((current) => !current)}
         onRotate={rotateSelected}
         onDelete={deleteSelected}
       />
-      <MobileSelectionBar
-        item={selectedItem}
-        onRotate={rotateSelected}
-        onDelete={deleteSelected}
-      />
+      <MobileSelectionBar item={selectedItem} onRotate={rotateSelected} onDelete={deleteSelected} />
+      <CollisionBanner warnings={collisions.warnings} onSelectItem={setSelectedId} />
       <p className='sr-only' aria-live='polite'>
-        Ruangan {dimensions.roomWidth} {'\u00D7'} {dimensions.roomLength} {'\u00D7'}{' '}
+        Ruangan {dimensions.roomWidth} {'×'} {dimensions.roomLength} {'×'}{' '}
         {dimensions.roomHeight} sentimeter. {items.length} furnitur di ruangan.
         {selectedItem
-          ? ` Item terpilih: ${selectedItem.name}, ${selectedItem.width} \u00D7 ${selectedItem.depth} \u00D7 ${selectedItem.height} sentimeter, rotasi ${selectedItem.rotationY} derajat.`
+          ? ` Item terpilih: ${selectedItem.name}, ${selectedItem.width} × ${selectedItem.depth} × ${selectedItem.height} sentimeter, rotasi ${selectedItem.rotationY} derajat.`
           : ''}
       </p>
     </main>

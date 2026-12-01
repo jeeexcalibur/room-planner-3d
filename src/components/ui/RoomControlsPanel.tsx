@@ -1,12 +1,23 @@
-import { useState } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import type { CameraView, RoomDimensionKey, RoomDimensions } from '../../types/room'
 import { ROOM_LIMITS } from '../../types/room'
 import { DimensionField } from './DimensionField'
 import { RulerDivider } from './RulerDivider'
 
+type PanelTab = 'room' | 'openings'
+
+const TABS: { id: PanelTab; label: string }[] = [
+  { id: 'room', label: 'Ruangan' },
+  { id: 'openings', label: 'Pintu & jendela' },
+]
+
 interface RoomControlsPanelProps {
   dimensions: RoomDimensions
   view: CameraView
+  openingCount: number
+  openingsEditor: ReactNode
+  draftNotice: ReactNode
   onDimensionChange: (key: RoomDimensionKey, value: number) => void
   onViewChange: (view: CameraView) => void
 }
@@ -52,16 +63,29 @@ function CameraButton({ active, title, detail, ariaLabel, onClick }: CameraButto
 export function RoomControlsPanel({
   dimensions,
   view,
+  openingCount,
+  openingsEditor,
+  draftNotice,
   onDimensionChange,
   onViewChange,
 }: RoomControlsPanelProps) {
   const [isMobileCollapsed, setIsMobileCollapsed] = useState(false)
+  const [tab, setTab] = useState<PanelTab>('room')
+  const tabRefs = useRef<Record<PanelTab, HTMLButtonElement | null>>({ room: null, openings: null })
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const next: PanelTab = tab === 'room' ? 'openings' : 'room'
+    setTab(next)
+    tabRefs.current[next]?.focus()
+  }
   const area = (dimensions.roomWidth / 100) * (dimensions.roomLength / 100)
 
   return (
     <aside
       aria-label='Pengaturan ruangan'
-      className='fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-4 shadow-[0_24px_64px_-32px_rgba(38,34,29,0.55)] sm:inset-x-auto sm:left-4 sm:w-[380px] sm:p-5 md:bottom-auto md:left-6 md:top-6 md:w-[360px] md:max-h-[calc(100dvh-3rem)]'
+      className='fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 max-h-[min(62dvh,calc(100dvh-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-4 shadow-[0_24px_64px_-32px_rgba(38,34,29,0.55)] sm:inset-x-auto sm:left-4 sm:w-[380px] sm:p-5 md:bottom-auto md:left-6 md:top-6 md:w-[360px] md:max-h-[calc(100dvh-3rem)]'
     >
       <header className='flex items-start justify-between gap-3'>
         <div>
@@ -103,46 +127,99 @@ export function RoomControlsPanel({
 
         <RulerDivider className='mt-4' />
 
-        <section className='mt-5' aria-labelledby='dimension-heading'>
-          <div className='flex items-baseline justify-between gap-2'>
-            <h2 id='dimension-heading' className='text-[13px] font-semibold text-ink'>
-              Dimensi ruangan
-            </h2>
-            <span className='text-[10px] font-medium text-muted'>cm</span>
-          </div>
-          <p id='room-dimension-hint' className='mt-1 text-[11px] leading-snug text-muted'>
-            Lebar dan panjang 150-1500 &middot; tinggi 200-500
-          </p>
-          <div className='mt-3 grid grid-cols-2 gap-2 min-[380px]:grid-cols-3'>
-            <DimensionField
-              id='room-width'
-              label='Lebar'
-              value={dimensions.roomWidth}
-              min={ROOM_LIMITS.roomWidth.min}
-              max={ROOM_LIMITS.roomWidth.max}
-              hintId='room-dimension-hint'
-              onChange={(value) => onDimensionChange('roomWidth', value)}
-            />
-            <DimensionField
-              id='room-length'
-              label='Panjang'
-              value={dimensions.roomLength}
-              min={ROOM_LIMITS.roomLength.min}
-              max={ROOM_LIMITS.roomLength.max}
-              hintId='room-dimension-hint'
-              onChange={(value) => onDimensionChange('roomLength', value)}
-            />
-            <DimensionField
-              id='room-height'
-              label='Tinggi'
-              value={dimensions.roomHeight}
-              min={ROOM_LIMITS.roomHeight.min}
-              max={ROOM_LIMITS.roomHeight.max}
-              hintId='room-dimension-hint'
-              onChange={(value) => onDimensionChange('roomHeight', value)}
-            />
-          </div>
-        </section>
+        <div
+          role='tablist'
+          aria-label='Bagian pengaturan'
+          className='mt-4 grid grid-cols-2 gap-1 rounded-lg border border-line bg-paper/60 p-1'
+        >
+          {TABS.map((entry) => {
+            const selected = tab === entry.id
+            return (
+              <button
+                key={entry.id}
+                ref={(node) => {
+                  tabRefs.current[entry.id] = node
+                }}
+                id={`room-tab-${entry.id}`}
+                type='button'
+                role='tab'
+                aria-selected={selected}
+                aria-controls={`room-tabpanel-${entry.id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setTab(entry.id)}
+                onKeyDown={handleTabKeyDown}
+                className={`min-h-11 whitespace-nowrap rounded-md px-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
+                  selected
+                    ? 'bg-surface text-ink shadow-[0_1px_0_rgba(38,34,29,0.12)] ring-1 ring-line-strong'
+                    : 'text-muted hover:bg-accent-soft hover:text-ink'
+                }`}
+              >
+                {entry.label}
+                {entry.id === 'openings' && (
+                  <span className='ml-1 font-medium tabular-nums text-muted'>({openingCount})</span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+
+        <div
+          id='room-tabpanel-room'
+          role='tabpanel'
+          aria-labelledby='room-tab-room'
+          hidden={tab !== 'room'}
+        >
+          <section className='mt-5' aria-labelledby='dimension-heading'>
+            <div className='flex items-baseline justify-between gap-2'>
+              <h2 id='dimension-heading' className='text-[13px] font-semibold text-ink'>
+                Dimensi ruangan
+              </h2>
+              <span className='text-[10px] font-medium text-muted'>cm</span>
+            </div>
+            <p id='room-dimension-hint' className='mt-1 text-[11px] leading-snug text-muted'>
+              Lebar dan panjang 150-1500 &middot; tinggi 200-500
+            </p>
+            <div className='mt-3 grid grid-cols-2 gap-2 min-[380px]:grid-cols-3'>
+              <DimensionField
+                id='room-width'
+                label='Lebar'
+                value={dimensions.roomWidth}
+                min={ROOM_LIMITS.roomWidth.min}
+                max={ROOM_LIMITS.roomWidth.max}
+                hintId='room-dimension-hint'
+                onChange={(value) => onDimensionChange('roomWidth', value)}
+              />
+              <DimensionField
+                id='room-length'
+                label='Panjang'
+                value={dimensions.roomLength}
+                min={ROOM_LIMITS.roomLength.min}
+                max={ROOM_LIMITS.roomLength.max}
+                hintId='room-dimension-hint'
+                onChange={(value) => onDimensionChange('roomLength', value)}
+              />
+              <DimensionField
+                id='room-height'
+                label='Tinggi'
+                value={dimensions.roomHeight}
+                min={ROOM_LIMITS.roomHeight.min}
+                max={ROOM_LIMITS.roomHeight.max}
+                hintId='room-dimension-hint'
+                onChange={(value) => onDimensionChange('roomHeight', value)}
+              />
+            </div>
+          </section>
+        </div>
+
+        <div
+          id='room-tabpanel-openings'
+          role='tabpanel'
+          aria-labelledby='room-tab-openings'
+          hidden={tab !== 'openings'}
+          className='mt-4'
+        >
+          {openingsEditor}
+        </div>
 
         <section className='mt-5' aria-labelledby='camera-heading'>
           <h2 id='camera-heading' className='text-[13px] font-semibold text-ink'>
@@ -174,6 +251,7 @@ export function RoomControlsPanel({
             Seret latar untuk memutar &middot; gulir untuk zoom &middot; seret furnitur untuk memindah
           </span>
         </p>
+        {draftNotice}
       </div>
     </aside>
   )

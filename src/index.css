@@ -9,6 +9,8 @@
   --color-line-strong: #9c8d77;
   --color-accent: #a24627;
   --color-accent-soft: #f4e3d8;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe9e6;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
 
@@ -40,12 +42,19 @@ canvas {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
-button {
+button,
+select {
   cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
 }
 
 input[type='number']::-webkit-inner-spin-button,

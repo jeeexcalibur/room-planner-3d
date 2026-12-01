@@ -11,6 +11,7 @@ import { RoomControlsPanel } from './components/ui/RoomControlsPanel'
 import { useCloudWorkspace } from './state/useCloudWorkspace'
 import { useFurnitureCatalog } from './state/useFurnitureCatalog'
 import { useRoomPlanner } from './state/useRoomPlanner'
+import { useSceneScreenshot } from './state/useSceneScreenshot'
 import type { FurniturePreset } from './types/furniture'
 import type { CameraView } from './types/room'
 import { detectCollisions } from './utils/collision'
@@ -38,6 +39,9 @@ function App() {
   }, [])
   const cloud = useCloudWorkspace(planner, resetSelection)
   const { account } = cloud
+  const screenshot = useSceneScreenshot(
+    cloud.workspace.kind === 'cloud' ? cloud.workspace.design.title : null,
+  )
 
   const selectedItem = items.find((item) => item.instanceId === selectedId) ?? null
 
@@ -155,6 +159,7 @@ function App() {
         onHoverEnd={endHover}
         onMoveItem={moveFurniture}
         onDraggingChange={setIsDragging}
+        onCaptureReady={screenshot.registerCapture}
       />
       <RoomControlsPanel
         dimensions={dimensions}
@@ -197,12 +202,15 @@ function App() {
             onCloseDesign={() => void cloud.closeDesign()}
             onRetrySave={() => void cloud.retrySave()}
             onLogout={() => void cloud.logout()}
+            onSetPublic={cloud.setPublic}
             onDismissNotice={cloud.dismissNotice}
             onDismissExpired={account.dismissExpiredNotice}
           />
         }
         onDimensionChange={planner.updateDimension}
         onViewChange={changeView}
+        onDownloadImage={screenshot.download}
+        imageError={screenshot.error}
       />
       <FurnitureCatalogPanel
         presets={catalog.presets}

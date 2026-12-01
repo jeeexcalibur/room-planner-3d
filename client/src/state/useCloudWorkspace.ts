@@ -153,6 +153,28 @@ export function useCloudWorkspace(planner: PlannerBridge, onEditorReplaced: () =
     [designId, enterLocal],
   )
 
+  /** Mengubah is_public saja; autosave layout berjalan terpisah dan tidak ikut terkirim. */
+  const setPublic = useCallback(
+    async (isPublic: boolean): Promise<ErrorView | null> => {
+      if (!designId) return null
+      try {
+        const design = await api.setDesignPublic(designId, isPublic)
+        setWorkspace((current) =>
+          current.kind === 'cloud' && current.design.id === design.id
+            ? {
+                kind: 'cloud',
+                design: { ...current.design, isPublic: design.isPublic, shareSlug: design.shareSlug },
+              }
+            : current,
+        )
+        return null
+      } catch (error) {
+        return describeError(error, 'design')
+      }
+    },
+    [designId],
+  )
+
   const { logout: accountLogout } = account
   const logout = useCallback(async () => {
     if (designId) {
@@ -218,6 +240,7 @@ export function useCloudWorkspace(planner: PlannerBridge, onEditorReplaced: () =
     saveAsNew,
     closeDesign,
     removeDesign,
+    setPublic,
     logout,
     requestSave,
     requestDesigns,

@@ -23,6 +23,15 @@ export interface Design extends DesignSummary {
   layout: RoomLayout
 }
 
+/** Desain publik yang dibuka lewat /share/:slug (read-only, tanpa id dan pemilik). */
+export interface SharedDesign {
+  title: string
+  dimensions: RoomDimensions
+  layout: RoomLayout
+  shareSlug: string
+  updatedAt: string
+}
+
 export interface DesignInput {
   title?: string
   dimensions?: RoomDimensions

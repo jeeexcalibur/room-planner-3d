@@ -15,7 +15,8 @@ interface FurnitureItemMeshProps {
   onSelect: (instanceId: string) => void
   onHoverStart: (instanceId: string) => void
   onHoverEnd: (instanceId: string) => void
-  onDragStart: (item: FurnitureItem, event: ThreeEvent<PointerEvent>) => void
+  /** Tidak diisi di viewer read-only: klik hanya memilih item. */
+  onDragStart?: (item: FurnitureItem, event: ThreeEvent<PointerEvent>) => void
 }
 
 const SHADOW_VERTEX_SHADER = `
@@ -173,7 +174,7 @@ export function FurnitureItemMesh({
           event.stopPropagation()
           if (event.button !== 0) return
           onSelect(item.instanceId)
-          onDragStart(item, event)
+          onDragStart?.(item, event)
         }}
         onPointerOver={(event) => {
           event.stopPropagation()

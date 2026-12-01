@@ -6,6 +6,8 @@ import type { Door, RoomWindow } from '../../types/layout'
 import type { CameraView, RoomDimensions } from '../../types/room'
 import { CAMERA_FOV } from '../../utils/camera'
 import { CameraRig } from './CameraRig'
+import type { SceneCapture } from './CaptureBridge'
+import { CaptureBridge } from './CaptureBridge'
 import { DoorMesh } from './DoorMesh'
 import { FurnitureLayer } from './FurnitureLayer'
 import { Room } from './Room'
@@ -28,8 +30,10 @@ interface RoomSceneProps {
   onSelectItem: (instanceId: string | null) => void
   onHoverStart: (instanceId: string) => void
   onHoverEnd: (instanceId: string) => void
-  onMoveItem: (instanceId: string, x: number, z: number) => void
-  onDraggingChange: (isDragging: boolean) => void
+  /** Tidak diisi di viewer read-only, sehingga furnitur hanya bisa dipilih, tidak diseret. */
+  onMoveItem?: (instanceId: string, x: number, z: number) => void
+  onDraggingChange?: (isDragging: boolean) => void
+  onCaptureReady?: (capture: SceneCapture | null) => void
 }
 
 export function RoomScene({
@@ -50,13 +54,15 @@ export function RoomScene({
   onHoverEnd,
   onMoveItem,
   onDraggingChange,
+  onCaptureReady,
 }: RoomSceneProps) {
+  const hoverCursor = onMoveItem ? 'cursor-grab' : 'cursor-pointer'
   const cancelCameraMove = useRef(false)
 
   return (
     <div
       className={`absolute inset-0 z-0 touch-none select-none ${
-        isDragging ? 'cursor-grabbing' : hoveredId ? 'cursor-grab' : ''
+        isDragging ? 'cursor-grabbing' : hoveredId ? hoverCursor : ''
       }`}
     >
       <Canvas
@@ -108,6 +114,8 @@ export function RoomScene({
           view={view}
           cancelSignalRef={cancelCameraMove}
         />
+
+        {onCaptureReady && <CaptureBridge onReady={onCaptureReady} />}
 
         <OrbitControls
           makeDefault

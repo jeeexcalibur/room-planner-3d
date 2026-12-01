@@ -48,3 +48,14 @@ export interface DesignPayloadDto {
   is_public?: boolean
   layout?: unknown
 }
+
+/** GET /designs/share/:slug: tanpa id desain maupun data pemilik. */
+export interface SharedDesignDto {
+  title: string
+  room_width: number
+  room_length: number
+  room_height: number
+  layout: unknown
+  share_slug: string
+  updated_at: string
+}

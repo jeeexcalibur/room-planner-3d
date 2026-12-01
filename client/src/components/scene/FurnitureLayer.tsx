@@ -20,8 +20,9 @@ interface FurnitureLayerProps {
   onSelectItem: (instanceId: string | null) => void
   onHoverStart: (instanceId: string) => void
   onHoverEnd: (instanceId: string) => void
-  onMoveItem: (instanceId: string, x: number, z: number) => void
-  onDraggingChange: (isDragging: boolean) => void
+  /** Tanpa onMoveItem furnitur tidak bisa diseret (viewer read-only). */
+  onMoveItem?: (instanceId: string, x: number, z: number) => void
+  onDraggingChange?: (isDragging: boolean) => void
 }
 
 const FLOOR_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
@@ -80,7 +81,7 @@ export function FurnitureLayer({
     dragRef.current = null
     cleanupRef.current?.()
     cleanupRef.current = null
-    onDraggingChangeRef.current(false)
+    onDraggingChangeRef.current?.(false)
   }
 
   const beginDrag = (item: FurnitureItem, event: ThreeEvent<PointerEvent>) => {
@@ -94,7 +95,7 @@ export function FurnitureLayer({
       offsetX: item.x - point.x * CM_PER_METER,
       offsetZ: item.z - point.z * CM_PER_METER,
     }
-    onDraggingChangeRef.current(true)
+    onDraggingChangeRef.current?.(true)
 
     const handleMove = (moveEvent: PointerEvent) => {
       const drag = dragRef.current
@@ -103,7 +104,7 @@ export function FurnitureLayer({
       const nextPoint = getFloorPoint(moveEvent.clientX, moveEvent.clientY)
       if (!nextPoint) return
 
-      onMoveRef.current(
+      onMoveRef.current?.(
         drag.instanceId,
         nextPoint.x * CM_PER_METER + drag.offsetX,
         nextPoint.z * CM_PER_METER + drag.offsetZ,
@@ -144,7 +145,7 @@ export function FurnitureLayer({
           onSelect={onSelectItem}
           onHoverStart={onHoverStart}
           onHoverEnd={onHoverEnd}
-          onDragStart={beginDrag}
+          onDragStart={onMoveItem ? beginDrag : undefined}
         />
       ))}
     </group>

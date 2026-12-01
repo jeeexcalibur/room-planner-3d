@@ -9,7 +9,7 @@ export function createApp() {
   const app = express()
 
   app.disable('x-powered-by')
-  // Render terminates TLS at its proxy; trust it so req.ip and req.secure are correct.
+  // The host (Vercel, Render) terminates TLS at its proxy; trust it so req.ip and req.secure are correct.
   app.set('trust proxy', 1)
   app.use(helmet())
   app.use(cors({ origin: env.CORS_ORIGIN, allowedHeaders: ['Content-Type', 'Authorization'] }))
@@ -22,3 +22,7 @@ export function createApp() {
 
   return app
 }
+
+// Vercel looks for a default-exported Express app in src/app.ts; server.ts reuses it locally.
+const app = createApp()
+export default app

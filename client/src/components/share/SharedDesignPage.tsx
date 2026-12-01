@@ -24,8 +24,8 @@ export function SharedDesignPage({ slug }: { slug: string }) {
       <ShareStatusScreen title='Membuka desain…' busy>
         {isSlow ? (
           <p>
-            Server sedang bangun setelah lama tidak dipakai. Ini bisa makan waktu sampai sekitar satu menit,
-            jangan tutup halaman ini.
+            Server sedang dinyalakan setelah lama tidak dipakai. Tunggu sebentar dan jangan tutup
+            halaman ini.
           </p>
         ) : (
           <p>Mengambil ukuran ruangan dan susunan furnitur.</p>

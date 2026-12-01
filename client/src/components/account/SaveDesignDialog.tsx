@@ -77,7 +77,7 @@ export function SaveDesignDialog({ mode, draft, onSave, onClose }: SaveDesignDia
         {error && <ErrorNotice error={error} />}
 
         <p role='status' className='text-[11px] leading-snug text-muted empty:hidden'>
-          {slow ? 'Server sedang bangun dari mode tidur. Biasanya butuh sekitar satu menit.' : ''}
+          {slow ? 'Server sedang dinyalakan setelah lama tidak dipakai. Tunggu sebentar, permintaan masih berjalan.' : ''}
         </p>
 
         {mode === 'migrate' && (

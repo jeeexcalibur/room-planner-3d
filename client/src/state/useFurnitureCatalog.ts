@@ -5,13 +5,13 @@ import type { FurniturePreset } from '../types/furniture'
 
 /**
  * loading: menunggu server, katalog bawaan sudah bisa dipakai.
- * waking: lebih dari SLOW_AFTER_MS, kemungkinan server Render free tier sedang bangun.
+ * waking: lebih dari SLOW_AFTER_MS, kemungkinan server atau database sedang dinyalakan dari kondisi idle.
  * fallback: server gagal atau kosong, tetap memakai katalog bawaan.
  */
 export type CatalogStatus = 'loading' | 'waking' | 'ready' | 'fallback'
 
 const SLOW_AFTER_MS = 4000
-// Cold start Render free tier bisa sekitar satu menit; beri sedikit kelonggaran.
+// Batas longgar untuk cold start fungsi server plus database Neon yang sedang idle.
 const GIVE_UP_AFTER_MS = 90_000
 
 export function useFurnitureCatalog() {

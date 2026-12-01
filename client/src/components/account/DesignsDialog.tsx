@@ -114,7 +114,7 @@ export function DesignsDialog({
         {list.kind === 'loading' && (
           <p role='status' className='rounded-lg border border-dashed border-line-strong/70 bg-paper/40 px-3 py-4 text-[12px] leading-snug text-muted'>
             {slow
-              ? 'Server sedang bangun dari mode tidur. Biasanya butuh sekitar satu menit.'
+              ? 'Server sedang dinyalakan setelah lama tidak dipakai. Tunggu sebentar, permintaan masih berjalan.'
               : 'Memuat daftar desain…'}
           </p>
         )}

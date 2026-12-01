@@ -26,7 +26,7 @@ npm run dev            # http://localhost:4000
 | `JWT_SECRET` | yes | At least 32 characters. Generate with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. |
 | `JWT_EXPIRES_IN` | no | Token lifetime such as `12h` or `7d`. Default `7d`. |
 | `CORS_ORIGIN` | no | Comma-separated frontend origins. Default `http://localhost:5173`. |
-| `PORT` | no | Default `4000`. Render sets this automatically. |
+| `PORT` | no | Default `4000`. Only used by `src/server.ts` when running locally. |
 | `NODE_ENV` | no | `development`, `production` or `test`. In production, 500 responses hide the error text. |
 
 The server exits on startup with a list of problems if any variable is missing or invalid.
@@ -98,11 +98,11 @@ Every error uses the same shape:
 
 `details` appears only on validation errors. Requests for a design you don't own get `404`, the same as a design that doesn't exist, so ids can't be probed.
 
-## Deploying on Render (free tier)
+## Deploying on Vercel
 
-- Build command: `npm install && npm run build && npm run prisma:deploy && npm run prisma:seed`
-- Start command: `npm start`
-- Health check path: `/health`
-- Set `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (the deployed frontend URL) and `NODE_ENV=production`.
+- Create a Vercel project from this repo with **Root Directory** `server`. Vercel detects Express and serves the default export of `src/app.ts` as one Vercel Function; `src/server.ts` is only for running locally.
+- `vercel-build` runs `prisma generate`, `prisma migrate deploy` and the catalog seed (an upsert, safe to repeat).
+- `vercel.json` pins the function to `sin1`, next to the Neon database in ap-southeast-1.
+- Set `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CORS_ORIGIN` (the deployed frontend URL) and `NODE_ENV=production`.
 
-**Cold start:** a free Render instance goes to sleep after about 15 minutes without traffic. The first request after that takes around a minute while it wakes up, and later requests are fast again. The frontend should show a loading state instead of treating that wait as an error.
+**Cold start:** after a quiet period both the function and the free Neon database start cold, so the first request is slower. The frontend shows a waiting message instead of treating that wait as an error.

@@ -27,7 +27,7 @@ Perencana tata letak kamar berskala nyata di browser. Masukkan ukuran kamar dala
 | Client (`client/`) | React 19, Vite 8, TypeScript, Tailwind CSS 4, three.js, `@react-three/fiber` 9, `@react-three/drei` 10 |
 | Server (`server/`) | Express 5, TypeScript, Prisma 7, Zod, JWT (`jsonwebtoken`) dan `bcrypt` |
 | Database | PostgreSQL di Neon (Supabase juga bisa) |
-| Hosting | Client di Vercel atau Netlify, server di Render free tier |
+| Hosting | Client dan server di Vercel (Hobby), database di Neon free tier |
 
 Kontrak data, endpoint, dan aturan interaksi 3D ada di `PRD.md` bagian 5 dan 6. Detail endpoint API ada di [server/README.md](server/README.md).
 
@@ -55,32 +55,38 @@ Client tetap bisa dipakai tanpa server. Editor jalan dalam mode tamu dengan kata
 
 ## Deploy
 
-Urutan yang disarankan: server dulu, karena client butuh URL API saat build.
+Client dan server sama-sama di Vercel sebagai dua project terpisah dari repo ini. Render free tier tadinya dipilih untuk server, tapi Render meminta verifikasi kartu kredit sebelum membuat web service, jadi server dipindah ke Vercel yang tidak memintanya. Urutan yang disarankan: server dulu, karena client butuh URL API saat build.
 
-### Server ke Render
+### Server (project Vercel dengan Root Directory `server`)
 
-1. Di Render, pilih **New > Blueprint** dan arahkan ke repo ini. `render.yaml` di root membuat satu web service gratis bernama `room-planner-3d-api` di region Singapore, dengan `rootDir: server`.
-2. Isi variabel yang ditandai manual:
+1. Impor repo di Vercel, set **Root Directory** ke `server`. Vercel mengenali Express dan memakai default export dari `src/app.ts` sebagai satu Vercel Function.
+2. Isi environment variable:
    - `DATABASE_URL`: URL Neon versi pooled.
    - `DIRECT_URL`: URL Neon tanpa `-pooler` di host, dipakai `prisma migrate deploy`.
-   - `CORS_ORIGIN`: origin client setelah di-deploy, misalnya `https://nama-proyek.vercel.app`. Pisahkan dengan koma bila lebih dari satu.
-   - `JWT_SECRET` dibuat otomatis oleh Render.
-3. Setiap build menjalankan `npm ci --include=dev`, `npm run build`, migrasi, dan seed katalog. Seed memakai upsert, jadi aman diulang.
-4. Cek `https://<service>.onrender.com/health`. Jawabannya harus `{"status":"ok",...}`.
+   - `JWT_SECRET`: minimal 32 karakter.
+   - `CORS_ORIGIN`: origin client, misalnya `https://nama-client.vercel.app`. Pisahkan dengan koma bila lebih dari satu.
+   - `NODE_ENV=production`.
+3. Script `vercel-build` menjalankan `prisma generate`, migrasi, lalu seed katalog. Seed memakai upsert, jadi aman diulang di setiap deploy.
+4. `server/vercel.json` menaruh fungsi di region `sin1` (Singapura), dekat dengan database Neon di ap-southeast-1.
+5. Cek `https://<server>.vercel.app/health`. Jawabannya harus `{"status":"ok",...}`.
 
-### Client ke Vercel atau Netlify
+### Client (project Vercel dengan Root Directory `client`)
 
-- **Vercel:** impor repo, set **Root Directory** ke `client`, tambahkan env `VITE_API_URL=https://<service>.onrender.com`. `client/vercel.json` sudah berisi rewrite `/share/:slug` dan cache panjang untuk `/assets`.
-- **Netlify:** set **Base directory** ke `client`. `client/netlify.toml` mengatur build, dan `client/public/_redirects` menangani `/share/*`. Tambahkan env `VITE_API_URL` yang sama.
+- **Vercel:** impor repo yang sama sebagai project kedua, set **Root Directory** ke `client`, tambahkan env `VITE_API_URL=https://<server>.vercel.app`. `client/vercel.json` berisi rewrite `/share/:slug` dan cache panjang untuk `/assets`.
+- **Netlify** (alternatif): set **Base directory** ke `client`. `client/netlify.toml` mengatur build, dan `client/public/_redirects` menangani `/share/*`.
 
-Setelah client punya domain, pastikan domain itu sudah masuk `CORS_ORIGIN` di Render, lalu deploy ulang server.
+Setelah client punya domain, masukkan domain itu ke `CORS_ORIGIN` di project server, lalu deploy ulang server.
 
-## Catatan cold start Render free tier
+## Catatan cold start
 
-Render menidurkan web service gratis yang tidak menerima request selama 15 menit. Request berikutnya membangunkannya lagi, dan itu butuh sekitar satu menit ([dokumentasi Render](https://render.com/docs/free#spinning-down-on-idle)). Akibatnya di demo:
+Server dan database sama-sama tidur saat lama tidak dipakai:
 
-- Request pertama setelah lama sepi (login, daftar desain, membuka link share) bisa menunggu sampai sekitar satu menit.
-- Setelah 5 detik menunggu, aplikasi menampilkan pesan bahwa server sedang bangun, jadi pengunjung tidak mengira aplikasinya rusak.
+- Neon menidurkan database gratis setelah beberapa menit tanpa koneksi, lalu menyalakannya lagi saat ada query pertama.
+- Fungsi Vercel yang lama tidak dipanggil juga perlu dinyalakan ulang.
+
+Akibatnya request pertama setelah demo lama sepi (login, daftar desain, membuka link share) bisa lebih lambat dari biasanya. Lamanya belum diukur. Aplikasi menangani ini dengan:
+
+- Setelah beberapa detik menunggu, muncul pesan bahwa server sedang dinyalakan, jadi pengunjung tidak mengira aplikasinya rusak.
 - Editor tetap bisa dipakai selama menunggu: katalog bawaan dan draft lokal tidak bergantung pada server.
 
 ## Performa
@@ -111,6 +117,5 @@ client/            Aplikasi React (editor, dialog akun, viewer share)
   src/utils/       Matematika kamera, tabrakan, snap, dinding
 server/            API Express + Prisma
   prisma/          Skema, migrasi, dan data katalog
-render.yaml        Blueprint Render untuk server
 docs/screenshots/  Gambar untuk README ini
 ```

@@ -148,7 +148,7 @@ export function AuthDialog({ intent, onLogin, onRegister, onAuthenticated, onClo
         {error && <ErrorNotice error={error} />}
 
         <p role='status' className='min-h-0 text-[11px] leading-snug text-muted empty:hidden'>
-          {slow ? 'Server sedang bangun dari mode tidur. Biasanya butuh sekitar satu menit.' : ''}
+          {slow ? 'Server sedang dinyalakan setelah lama tidak dipakai. Tunggu sebentar, permintaan masih berjalan.' : ''}
         </p>
 
         <div className='flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end'>

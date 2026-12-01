@@ -31,7 +31,7 @@ function groupPresets(presets: FurniturePreset[]) {
 const CATALOG_STATUS_TEXT: Record<CatalogStatus, string | null> = {
   loading: 'Mengambil katalog dari server. Katalog bawaan bisa dipakai sambil menunggu.',
   waking:
-    'Server sedang bangun dari mode tidur (bisa sekitar satu menit). Katalog bawaan bisa dipakai sambil menunggu.',
+    'Server sedang dinyalakan setelah lama tidak dipakai. Katalog bawaan bisa dipakai sambil menunggu.',
   ready: null,
   fallback: 'Katalog server tidak terjangkau, jadi yang tampil katalog bawaan.',
 }

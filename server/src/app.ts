@@ -1,6 +1,7 @@
 import cors from 'cors'
 import express from 'express'
-import helmet from 'helmet'
+// Namespace import: Vercel's builder resolves helmet's CommonJS typings, where a default import is not callable.
+import * as helmetModule from 'helmet'
 import { env } from './config/env.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { router } from './routes/index.js'
@@ -11,7 +12,7 @@ export function createApp() {
   app.disable('x-powered-by')
   // The host (Vercel, Render) terminates TLS at its proxy; trust it so req.ip and req.secure are correct.
   app.set('trust proxy', 1)
-  app.use(helmet())
+  app.use(helmetModule.default())
   app.use(cors({ origin: env.CORS_ORIGIN, allowedHeaders: ['Content-Type', 'Authorization'] }))
   // A full 200-item layout is about 50 KB of JSON.
   app.use(express.json({ limit: '256kb' }))

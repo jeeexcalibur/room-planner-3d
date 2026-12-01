@@ -1,3 +1,4 @@
+import { RoundedBox } from '@react-three/drei'
 import type { FurnitureModelProps } from './modelTypes'
 import { MODEL_COLORS, shadeColor } from './modelTypes'
 
@@ -19,10 +20,14 @@ export function DeskModel({ width, height, depth, color }: FurnitureModelProps) 
 
   return (
     <group>
-      <mesh position={[0, height - topThickness / 2, 0]}>
-        <boxGeometry args={[width, topThickness, depth]} />
-        <meshStandardMaterial color={color} roughness={0.76} metalness={0} />
-      </mesh>
+      <RoundedBox
+        args={[width, topThickness, depth]}
+        radius={topThickness * 0.35}
+        smoothness={2}
+        position={[0, height - topThickness / 2, 0]}
+      >
+        <meshStandardMaterial color={color} roughness={0.6} metalness={0} />
+      </RoundedBox>
 
       {[
         [-legX, -legZ],
@@ -32,23 +37,23 @@ export function DeskModel({ width, height, depth, color }: FurnitureModelProps) 
       ].map(([x, z], index) => (
         <mesh key={`desk-leg-${index}`} position={[x, legHeight / 2, z]}>
           <boxGeometry args={[legWidth, legHeight, legDepth]} />
-          <meshStandardMaterial color={shadeColor(color, 0.8)} roughness={0.8} metalness={0} />
+          <meshStandardMaterial color={shadeColor(color, 0.8)} roughness={0.62} metalness={0} />
         </mesh>
       ))}
 
       <mesh position={[0, height * 0.58, -depth * 0.37]}>
         <boxGeometry args={[width * 0.74, height * 0.25, depth * 0.035]} />
-        <meshStandardMaterial color={shadeColor(color, 0.76)} roughness={0.82} metalness={0} />
+        <meshStandardMaterial color={shadeColor(color, 0.76)} roughness={0.6} metalness={0} />
       </mesh>
 
       <mesh position={[drawerX, drawerY, drawerZ]}>
         <boxGeometry args={[drawerWidth, drawerHeight, drawerDepth]} />
-        <meshStandardMaterial color={shadeColor(color, 0.86)} roughness={0.8} metalness={0} />
+        <meshStandardMaterial color={shadeColor(color, 0.86)} roughness={0.62} metalness={0} />
       </mesh>
 
       <mesh position={[drawerX, drawerY, drawerZ + drawerDepth / 2 + faceThickness / 2]}>
         <boxGeometry args={[drawerWidth * 0.92, drawerHeight * 0.78, faceThickness]} />
-        <meshStandardMaterial color={shadeColor(color, 0.94)} roughness={0.78} metalness={0} />
+        <meshStandardMaterial color={shadeColor(color, 0.94)} roughness={0.6} metalness={0} />
       </mesh>
 
       <mesh
@@ -60,7 +65,7 @@ export function DeskModel({ width, height, depth, color }: FurnitureModelProps) 
         rotation={[0, 0, Math.PI / 2]}
       >
         <cylinderGeometry args={[handleRadius, handleRadius, drawerWidth * 0.32, 10]} />
-        <meshStandardMaterial color={MODEL_COLORS.brass} roughness={0.38} metalness={0.42} />
+        <meshStandardMaterial color={MODEL_COLORS.brass} roughness={0.3} metalness={0.85} />
       </mesh>
     </group>
   )

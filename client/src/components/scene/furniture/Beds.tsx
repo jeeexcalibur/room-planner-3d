@@ -44,10 +44,14 @@ export function BedModel({
 
   return (
     <group>
-      <mesh position={[0, legHeight + frameHeight / 2, 0]}>
-        <boxGeometry args={[width, frameHeight, depth]} />
-        <meshStandardMaterial color={frameColor} roughness={0.8} metalness={0} />
-      </mesh>
+      <RoundedBox
+        args={[width, frameHeight, depth]}
+        radius={frameHeight * 0.18}
+        smoothness={2}
+        position={[0, legHeight + frameHeight / 2, 0]}
+      >
+        <meshStandardMaterial color={frameColor} roughness={0.62} metalness={0} />
+      </RoundedBox>
 
       {[
         [-width / 2 + legRadius * 2.2, -depth / 2 + legRadius * 2.2],
@@ -57,14 +61,18 @@ export function BedModel({
       ].map(([x, z], index) => (
         <mesh key={`bed-leg-${index}`} position={[x, legHeight / 2, z]}>
           <cylinderGeometry args={[legRadius, legRadius * 0.86, legHeight, 8]} />
-          <meshStandardMaterial color={MODEL_COLORS.woodDark} roughness={0.82} metalness={0} />
+          <meshStandardMaterial color={MODEL_COLORS.woodDark} roughness={0.66} metalness={0} />
         </mesh>
       ))}
 
-      <mesh position={[0, height - headboardHeight / 2, -depth / 2 + headboardThickness / 2]}>
-        <boxGeometry args={[width * 0.98, headboardHeight, headboardThickness]} />
-        <meshStandardMaterial color={color} roughness={0.76} metalness={0} />
-      </mesh>
+      <RoundedBox
+        args={[width * 0.98, headboardHeight, headboardThickness]}
+        radius={headboardThickness * 0.4}
+        smoothness={2}
+        position={[0, height - headboardHeight / 2, -depth / 2 + headboardThickness / 2]}
+      >
+        <meshStandardMaterial color={color} roughness={0.6} metalness={0} />
+      </RoundedBox>
 
       <mesh
         position={[

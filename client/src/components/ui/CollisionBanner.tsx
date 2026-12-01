@@ -24,7 +24,7 @@ export function CollisionBanner({ warnings, onSelectItem }: CollisionBannerProps
       {count > 0 && (
         <section
           aria-labelledby='collision-heading'
-          className='fixed inset-x-3 top-[4.25rem] z-20 rounded-xl border border-danger/50 bg-danger-soft px-3 py-2.5 shadow-[0_16px_40px_-28px_rgba(38,34,29,0.7)] md:inset-x-auto md:bottom-6 md:left-[396px] md:right-3 md:top-auto lg:bottom-auto lg:top-6 lg:right-[380px] lg:mx-auto lg:max-w-[520px]'
+          className='fixed inset-x-3 top-[4.25rem] z-20 rounded-xl border border-danger/50 bg-danger-soft px-3 py-2.5 shadow-[0_16px_40px_-28px_rgba(38,34,29,0.7)] md:inset-x-auto md:bottom-6 md:left-[396px] md:right-3 md:top-auto lg:bottom-auto lg:left-[376px] lg:top-6 lg:right-[340px] xl:left-[396px] xl:right-[380px] lg:mx-auto lg:max-w-[520px]'
         >
           <div className='flex items-start justify-between gap-3'>
             <div className='min-w-0'>

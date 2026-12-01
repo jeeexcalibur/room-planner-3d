@@ -155,6 +155,7 @@ export function FurnitureCatalogPanel({
     <>
       <button
         ref={openButtonRef}
+        data-scene-occluder='top'
         type='button'
         onClick={() => setIsMobileOpen(true)}
         aria-expanded={isMobileOpen}
@@ -183,8 +184,10 @@ export function FurnitureCatalogPanel({
 
       <aside
         id='furniture-catalog-panel'
+        // Di HP katalog tampil sebagai lapisan modal; kamera tidak perlu menghindarinya.
+        data-scene-occluder={isMobileOpen ? undefined : ''}
         aria-labelledby='catalog-heading'
-        className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 max-h-[calc(100dvh-1.5rem)] w-auto flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_24px_64px_-32px_rgba(38,34,29,0.55)] lg:inset-x-auto lg:bottom-auto lg:right-6 lg:top-6 lg:z-20 lg:flex lg:max-h-[calc(100dvh-3rem)] lg:w-[340px] ${
+        className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 max-h-[calc(100dvh-1.5rem)] w-auto flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_24px_64px_-32px_rgba(38,34,29,0.55)] lg:inset-x-auto lg:bottom-auto lg:right-6 lg:top-6 lg:z-20 lg:flex lg:max-h-[calc(100dvh-3rem)] lg:w-[300px] xl:w-[340px] ${
           isMobileOpen ? 'flex' : 'hidden'
         }`}
       >

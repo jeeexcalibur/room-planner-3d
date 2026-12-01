@@ -25,11 +25,11 @@ export function OfficeChairModel({ width, height, depth, color }: FurnitureModel
     <group>
       <mesh position={[0, baseHeight / 2, 0]}>
         <boxGeometry args={[width, baseHeight, barWidth]} />
-        <meshStandardMaterial color={MODEL_COLORS.metalDark} roughness={0.58} metalness={0.35} />
+        <meshStandardMaterial color={MODEL_COLORS.metalDark} roughness={0.5} metalness={0.55} />
       </mesh>
       <mesh position={[0, baseHeight / 2, 0]}>
         <boxGeometry args={[barWidth, baseHeight, depth]} />
-        <meshStandardMaterial color={MODEL_COLORS.metalDark} roughness={0.58} metalness={0.35} />
+        <meshStandardMaterial color={MODEL_COLORS.metalDark} roughness={0.5} metalness={0.55} />
       </mesh>
 
       {[
@@ -40,13 +40,13 @@ export function OfficeChairModel({ width, height, depth, color }: FurnitureModel
       ].map(([x, z], index) => (
         <mesh key={`chair-caster-${index}`} position={[x, height * 0.018, z]}>
           <sphereGeometry args={[height * 0.018, 10, 8]} />
-          <meshStandardMaterial color={MODEL_COLORS.metalDark} roughness={0.62} metalness={0.25} />
+          <meshStandardMaterial color={MODEL_COLORS.metalDark} roughness={0.5} metalness={0.55} />
         </mesh>
       ))}
 
       <mesh position={[0, baseHeight + columnHeight / 2, 0]}>
         <cylinderGeometry args={[columnRadius, columnRadius * 0.82, columnHeight, 12]} />
-        <meshStandardMaterial color={MODEL_COLORS.metal} roughness={0.42} metalness={0.48} />
+        <meshStandardMaterial color={MODEL_COLORS.metal} roughness={0.32} metalness={0.8} />
       </mesh>
 
       <RoundedBox
@@ -60,7 +60,7 @@ export function OfficeChairModel({ width, height, depth, color }: FurnitureModel
 
       <mesh position={[0, (seatY + backrestY) / 2, -depth * 0.28]}>
         <boxGeometry args={[width * 0.09, height * 0.16, depth * 0.06]} />
-        <meshStandardMaterial color={MODEL_COLORS.metal} roughness={0.46} metalness={0.4} />
+        <meshStandardMaterial color={MODEL_COLORS.metal} roughness={0.32} metalness={0.8} />
       </mesh>
 
       <RoundedBox
@@ -76,11 +76,7 @@ export function OfficeChairModel({ width, height, depth, color }: FurnitureModel
         <group key={`chair-armrest-${index}`}>
           <mesh position={[x, seatY + armrestHeight * 0.3, -depth * 0.02]}>
             <boxGeometry args={[width * 0.055, armrestHeight, depth * 0.06]} />
-            <meshStandardMaterial
-              color={MODEL_COLORS.metal}
-              roughness={0.44}
-              metalness={0.4}
-            />
+            <meshStandardMaterial color={MODEL_COLORS.metal} roughness={0.32} metalness={0.8} />
           </mesh>
           <mesh position={[x, armrestY, depth * 0.02]}>
             <boxGeometry args={[width * 0.12, height * 0.035, depth * 0.3]} />

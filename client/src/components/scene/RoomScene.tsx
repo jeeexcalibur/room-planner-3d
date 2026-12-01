@@ -1,8 +1,10 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import * as THREE from 'three'
 import type { FurnitureItem } from '../../types/furniture'
 import type { Door, RoomWindow } from '../../types/layout'
+import { useSceneInsets } from '../../state/useSceneInsets'
 import type { CameraView, RoomDimensions } from '../../types/room'
 import { CAMERA_FOV } from '../../utils/camera'
 import { CameraRig } from './CameraRig'
@@ -11,6 +13,8 @@ import { CaptureBridge } from './CaptureBridge'
 import { DoorMesh } from './DoorMesh'
 import { FurnitureLayer } from './FurnitureLayer'
 import { Room } from './Room'
+import { SceneErrorBoundary } from './SceneErrorBoundary'
+import { SceneLighting } from './SceneLighting'
 import { WallLabels } from './WallLabels'
 import { WindowMesh } from './WindowMesh'
 
@@ -58,83 +62,90 @@ export function RoomScene({
 }: RoomSceneProps) {
   const hoverCursor = onMoveItem ? 'cursor-grab' : 'cursor-pointer'
   const cancelCameraMove = useRef(false)
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
+  const insets = useSceneInsets(container)
 
   return (
     <div
+      ref={setContainer}
       className={`absolute inset-0 z-0 touch-none select-none ${
         isDragging ? 'cursor-grabbing' : hoveredId ? hoverCursor : ''
       }`}
     >
-      <Canvas
-        flat
-        dpr={[1, 1.75]}
-        camera={{ position: [3.4, 3.6, 4.2], fov: CAMERA_FOV, near: 0.1, far: 200 }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
-      >
-        <color attach='background' args={['#e8e2d6']} />
-        <ambientLight color='#fff7ea' intensity={0.48} />
-        <hemisphereLight args={['#fffaf2', '#837768', 0.95]} />
-        <directionalLight color='#fff3dd' position={[5.5, 9, 5]} intensity={1.18} />
-        <directionalLight color='#e4ebeb' position={[-5, 6, -5]} intensity={0.34} />
-        <directionalLight color='#fff8ec' position={[0, 4, 8]} intensity={0.22} />
-
-        <Room dimensions={dimensions} onFloorPointerDown={() => onSelectItem(null)} />
-        <WallLabels dimensions={dimensions} />
-        {doors.map((door) => (
-          <DoorMesh
-            key={door.id}
-            door={door}
-            dimensions={dimensions}
-            isBlocked={blockedDoorIds.has(door.id)}
-            isActive={door.id === activeOpeningId}
-          />
-        ))}
-        {windows.map((opening) => (
-          <WindowMesh
-            key={opening.id}
-            opening={opening}
-            dimensions={dimensions}
-            isActive={opening.id === activeOpeningId}
-          />
-        ))}
-        <FurnitureLayer
-          items={items}
-          selectedId={selectedId}
-          hoveredId={hoveredId}
-          warningsByItem={warningsByItem}
-          onSelectItem={onSelectItem}
-          onHoverStart={onHoverStart}
-          onHoverEnd={onHoverEnd}
-          onMoveItem={onMoveItem}
-          onDraggingChange={onDraggingChange}
-        />
-        <CameraRig
-          dimensions={dimensions}
-          requestKey={requestKey}
-          view={view}
-          cancelSignalRef={cancelCameraMove}
-        />
-
-        {onCaptureReady && <CaptureBridge onReady={onCaptureReady} />}
-
-        <OrbitControls
-          makeDefault
-          enabled={!isDragging}
-          enableDamping
-          dampingFactor={0.08}
-          minDistance={1.2}
-          maxDistance={80}
-          minPolarAngle={0.000001}
-          maxPolarAngle={Math.PI / 2 - 0.02}
-          rotateSpeed={0.65}
-          zoomSpeed={0.85}
-          panSpeed={0.7}
-          screenSpacePanning={false}
-          onStart={() => {
-            cancelCameraMove.current = true
+      <SceneErrorBoundary>
+        <Canvas
+          shadows='percentage'
+          frameloop='demand'
+          dpr={[1, 1.75]}
+          camera={{ position: [3.4, 3.6, 4.2], fov: CAMERA_FOV, near: 0.1, far: 200 }}
+          gl={{
+            antialias: true,
+            powerPreference: 'high-performance',
+            toneMapping: THREE.NeutralToneMapping,
           }}
-        />
-      </Canvas>
+        >
+          <color attach='background' args={['#e8e2d6']} />
+          <SceneLighting dimensions={dimensions} />
+
+          <Room dimensions={dimensions} onFloorPointerDown={() => onSelectItem(null)} />
+          <WallLabels dimensions={dimensions} />
+          {doors.map((door) => (
+            <DoorMesh
+              key={door.id}
+              door={door}
+              dimensions={dimensions}
+              isBlocked={blockedDoorIds.has(door.id)}
+              isActive={door.id === activeOpeningId}
+            />
+          ))}
+          {windows.map((opening) => (
+            <WindowMesh
+              key={opening.id}
+              opening={opening}
+              dimensions={dimensions}
+              isActive={opening.id === activeOpeningId}
+            />
+          ))}
+          <FurnitureLayer
+            items={items}
+            selectedId={selectedId}
+            hoveredId={hoveredId}
+            warningsByItem={warningsByItem}
+            onSelectItem={onSelectItem}
+            onHoverStart={onHoverStart}
+            onHoverEnd={onHoverEnd}
+            onMoveItem={onMoveItem}
+            onDraggingChange={onDraggingChange}
+          />
+          <CameraRig
+            dimensions={dimensions}
+            requestKey={requestKey}
+            view={view}
+            cancelSignalRef={cancelCameraMove}
+            insets={insets}
+          />
+
+          {onCaptureReady && <CaptureBridge onReady={onCaptureReady} />}
+
+          <OrbitControls
+            makeDefault
+            enabled={!isDragging}
+            enableDamping
+            dampingFactor={0.08}
+            minDistance={1.2}
+            maxDistance={80}
+            minPolarAngle={0.000001}
+            maxPolarAngle={Math.PI / 2 - 0.02}
+            rotateSpeed={0.65}
+            zoomSpeed={0.85}
+            panSpeed={0.7}
+            screenSpacePanning={false}
+            onStart={() => {
+              cancelCameraMove.current = true
+            }}
+          />
+        </Canvas>
+      </SceneErrorBoundary>
     </div>
   )
 }

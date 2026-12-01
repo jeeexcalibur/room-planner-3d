@@ -6,7 +6,7 @@ export const SCENE_COLORS = {
   ink: '#26221d',
   muted: '#6f6659',
   wallEdge: '#8b7f6f',
-  doorLeaf: '#b59a76',
+  doorLeaf: '#c9b08a',
   doorFrame: '#6d5c48',
   windowFrame: '#7d7264',
   glass: '#b9cfd2',

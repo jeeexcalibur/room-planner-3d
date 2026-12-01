@@ -58,7 +58,8 @@ export function RoomControlsPanel({
   return (
     <aside
       aria-label='Pengaturan ruangan'
-      className='fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 max-h-[min(62dvh,calc(100dvh-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-4 shadow-[0_24px_64px_-32px_rgba(38,34,29,0.55)] sm:inset-x-auto sm:left-4 sm:w-[380px] sm:p-5 md:bottom-auto md:left-6 md:top-6 md:w-[360px] md:max-h-[calc(100dvh-3rem)]'
+      data-scene-occluder=''
+      className='fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 max-h-[min(62dvh,calc(100dvh-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-4 shadow-[0_24px_64px_-32px_rgba(38,34,29,0.55)] sm:inset-x-auto sm:left-4 sm:w-[380px] sm:p-5 md:bottom-auto md:left-6 md:top-6 md:w-[360px] lg:w-[336px] xl:w-[360px] md:max-h-[calc(100dvh-3rem)]'
     >
       <header className='flex items-start justify-between gap-3'>
         <div>
@@ -122,7 +123,7 @@ export function RoomControlsPanel({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setTab(entry.id)}
                 onKeyDown={handleTabKeyDown}
-                className={`min-h-11 whitespace-nowrap rounded-md px-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
+                className={`min-h-11 rounded-md px-1.5 text-[12px] leading-tight min-[360px]:whitespace-nowrap font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
                   selected
                     ? 'bg-surface text-ink shadow-[0_1px_0_rgba(38,34,29,0.12)] ring-1 ring-line-strong'
                     : 'text-muted hover:bg-accent-soft hover:text-ink'

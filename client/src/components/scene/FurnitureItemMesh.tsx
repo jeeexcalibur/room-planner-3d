@@ -1,5 +1,5 @@
 import { Html, Line } from '@react-three/drei'
-import type { ThreeEvent } from '@react-three/fiber'
+import { type ThreeEvent, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { FurnitureItem } from '../../types/furniture'
@@ -67,11 +67,13 @@ function FloorShadow({ width, depth }: FloorShadowProps) {
 const COLLISION_EMISSIVE = new THREE.Color(SCENE_COLORS.danger)
 const NO_EMISSIVE = new THREE.Color(0x000000)
 
-// Model tersusun dari banyak sub-mesh dengan material masing-masing; emissive tidak pernah
-// diatur lewat props, jadi aman di-override langsung tanpa bentrok dengan render R3F.
-function tintModel(root: THREE.Object3D, isColliding: boolean) {
+// Model tersusun dari banyak sub-mesh dengan material masing-masing; emissive dan bayangan tidak
+// pernah diatur lewat props, jadi aman di-override langsung tanpa bentrok dengan render R3F.
+function prepareModel(root: THREE.Object3D, isColliding: boolean, castsShadow: boolean) {
   root.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return
+    object.castShadow = castsShadow
+    object.receiveShadow = true
     const materials = Array.isArray(object.material) ? object.material : [object.material]
     for (const material of materials) {
       if (!(material instanceof THREE.MeshStandardMaterial)) continue
@@ -103,10 +105,14 @@ export function FurnitureItemMesh({
       ? SCENE_COLORS.accent
       : SCENE_COLORS.muted
   const modelRef = useRef<THREE.Group>(null)
+  const invalidate = useThree((state) => state.invalidate)
 
-  // Tanpa deps: sub-mesh bisa berganti saat model/ukuran berubah, jadi tint diulang tiap render.
+  // Tanpa deps: sub-mesh bisa berganti saat model/ukuran berubah, jadi diulang tiap render.
+  // Karpet tidak memberi bayangan karena tingginya hanya beberapa milimeter.
   useLayoutEffect(() => {
-    if (modelRef.current) tintModel(modelRef.current, isColliding)
+    if (!modelRef.current) return
+    prepareModel(modelRef.current, isColliding, item.furnitureId !== 'rug')
+    invalidate()
   })
 
   const outlinePoints = useMemo(() => {

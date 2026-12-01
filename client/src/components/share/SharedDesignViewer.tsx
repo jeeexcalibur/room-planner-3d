@@ -88,6 +88,7 @@ export function SharedDesignViewer({ design }: { design: SharedDesign }) {
       />
 
       <aside
+        data-scene-occluder=''
         aria-label='Detail desain'
         className='fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 max-h-[min(58dvh,calc(100dvh-1.5rem))] overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-4 shadow-[0_24px_64px_-32px_rgba(38,34,29,0.55)] sm:inset-x-auto sm:left-4 sm:w-[360px] sm:p-5 md:bottom-auto md:left-6 md:top-6 md:max-h-[calc(100dvh-3rem)]'
       >

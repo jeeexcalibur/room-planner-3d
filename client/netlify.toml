@@ -1,0 +1,14 @@
+# Dipakai bila client di-deploy ke Netlify dengan "Base directory" = client.
+# Rewrite /share/* ada di public/_redirects agar ikut tersalin ke dist.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Nama file di /assets memuat hash isi, jadi aman disimpan lama oleh browser.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

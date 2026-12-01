@@ -74,7 +74,15 @@ export function DoorMesh({ door, dimensions, isBlocked, isActive }: DoorMeshProp
         raycast={() => undefined}
       >
         <boxGeometry args={[cmToMeters(door.width) - 0.006, doorHeight - 0.004, depth * 0.6]} />
-        <meshStandardMaterial color={leafColor} roughness={0.78} metalness={0} />
+        {/* Daun pintu dibuat tembus pandang: pintu di dinding dekat kamera tidak boleh menutupi isi kamar. */}
+        <meshStandardMaterial
+          color={leafColor}
+          roughness={0.6}
+          metalness={0}
+          transparent
+          opacity={isActive ? 0.72 : 0.42}
+          depthWrite={false}
+        />
       </mesh>
 
       {[leftJamb, rightJamb].map((jamb, index) => (
@@ -103,7 +111,7 @@ export function DoorMesh({ door, dimensions, isBlocked, isActive }: DoorMeshProp
         raycast={() => undefined}
       >
         <sphereGeometry args={[0.022, 12, 8]} />
-        <meshStandardMaterial color='#b78956' roughness={0.38} metalness={0.45} />
+        <meshStandardMaterial color='#b78956' roughness={0.3} metalness={0.85} />
       </mesh>
 
       {isInward ? (

@@ -1,3 +1,4 @@
+import { RoundedBox } from '@react-three/drei'
 import type { FurnitureModelProps } from './modelTypes'
 import { MODEL_COLORS, shadeColor } from './modelTypes'
 
@@ -23,13 +24,13 @@ export function NightstandModel({ width, height, depth, color }: FurnitureModelP
       ].map(([x, z], index) => (
         <mesh key={`nightstand-leg-${index}`} position={[x, legHeight / 2, z]}>
           <cylinderGeometry args={[legWidth * 0.5, legWidth * 0.42, legHeight, 8]} />
-          <meshStandardMaterial color={MODEL_COLORS.woodDark} roughness={0.82} metalness={0} />
+          <meshStandardMaterial color={MODEL_COLORS.woodDark} roughness={0.66} metalness={0} />
         </mesh>
       ))}
 
       <mesh position={[0, legHeight + bodyHeight / 2, 0]}>
         <boxGeometry args={[bodyWidth, bodyHeight, bodyDepth]} />
-        <meshStandardMaterial color={color} roughness={0.78} metalness={0} />
+        <meshStandardMaterial color={color} roughness={0.6} metalness={0} />
       </mesh>
 
       {[0.34, 0.64].map((position, index) => (
@@ -38,7 +39,7 @@ export function NightstandModel({ width, height, depth, color }: FurnitureModelP
             <boxGeometry args={[faceWidth, faceHeight, faceThickness]} />
             <meshStandardMaterial
               color={shadeColor(color, index === 0 ? 0.9 : 0.96)}
-              roughness={0.76}
+              roughness={0.58}
               metalness={0}
             />
           </mesh>
@@ -48,16 +49,20 @@ export function NightstandModel({ width, height, depth, color }: FurnitureModelP
               position={[x, height * position, depth / 2 - knobRadius]}
             >
               <sphereGeometry args={[knobRadius, 12, 8]} />
-              <meshStandardMaterial color={MODEL_COLORS.brass} roughness={0.36} metalness={0.4} />
+              <meshStandardMaterial color={MODEL_COLORS.brass} roughness={0.3} metalness={0.85} />
             </mesh>
           ))}
         </group>
       ))}
 
-      <mesh position={[0, height - topHeight / 2, 0]}>
-        <boxGeometry args={[width, topHeight, depth]} />
-        <meshStandardMaterial color={shadeColor(color, 0.82)} roughness={0.74} metalness={0} />
-      </mesh>
+      <RoundedBox
+        args={[width, topHeight, depth]}
+        radius={topHeight * 0.35}
+        smoothness={2}
+        position={[0, height - topHeight / 2, 0]}
+      >
+        <meshStandardMaterial color={shadeColor(color, 0.82)} roughness={0.6} metalness={0} />
+      </RoundedBox>
     </group>
   )
 }

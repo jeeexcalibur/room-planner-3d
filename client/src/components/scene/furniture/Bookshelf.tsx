@@ -49,26 +49,26 @@ export function BookshelfModel({ width, height, depth, color }: FurnitureModelPr
           position={[side * (width / 2 - sideThickness / 2), height / 2, 0]}
         >
           <boxGeometry args={[sideThickness, height, depth]} />
-          <meshStandardMaterial color={color} roughness={0.8} metalness={0} />
+          <meshStandardMaterial color={color} roughness={0.62} metalness={0} />
         </mesh>
       ))}
 
       <mesh position={[0, height / 2, -depth / 2 + backThickness / 2]}>
         <boxGeometry args={[width - sideThickness * 2, height - boardThickness * 2, backThickness]} />
-        <meshStandardMaterial color={shadeColor(color, 0.78)} roughness={0.86} metalness={0} />
+        <meshStandardMaterial color={shadeColor(color, 0.78)} roughness={0.6} metalness={0} />
       </mesh>
 
       {[boardThickness / 2, height - boardThickness / 2].map((y) => (
         <mesh key={`bookshelf-board-${y}`} position={[0, y, 0]}>
           <boxGeometry args={[width - sideThickness * 2, boardThickness, depth]} />
-          <meshStandardMaterial color={shadeColor(color, 0.9)} roughness={0.8} metalness={0} />
+          <meshStandardMaterial color={shadeColor(color, 0.9)} roughness={0.62} metalness={0} />
         </mesh>
       ))}
 
       {shelfLevels.map((level) => (
         <mesh key={`bookshelf-shelf-${level}`} position={[0, height * level, shelfZ]}>
           <boxGeometry args={[width - sideThickness * 2, boardThickness, shelfDepth]} />
-          <meshStandardMaterial color={shadeColor(color, 0.88)} roughness={0.82} metalness={0} />
+          <meshStandardMaterial color={shadeColor(color, 0.88)} roughness={0.6} metalness={0} />
         </mesh>
       ))}
 

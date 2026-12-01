@@ -66,6 +66,7 @@ export function Room({ dimensions, onFloorPointerDown }: RoomProps) {
     <group>
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
         onPointerDown={
           onFloorPointerDown
             ? (event) => {

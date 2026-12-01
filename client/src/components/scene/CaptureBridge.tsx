@@ -1,5 +1,6 @@
 import { useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
+import { PerspectiveCamera } from 'three'
 
 /** Mengembalikan data URL PNG dari frame yang baru dirender. */
 export type SceneCapture = () => string
@@ -17,8 +18,23 @@ export function CaptureBridge({ onReady }: CaptureBridgeProps) {
 
   useEffect(() => {
     onReady(() => {
+      // Gambar memakai seluruh kanvas, jadi geseran proyeksi untuk panel dilepas sementara.
+      const perspective = camera instanceof PerspectiveCamera ? camera : null
+      const view = perspective?.view?.enabled ? { ...perspective.view } : null
+      if (view) perspective?.clearViewOffset()
       gl.render(scene, camera)
-      return gl.domElement.toDataURL('image/png')
+      const dataUrl = gl.domElement.toDataURL('image/png')
+      if (view) {
+        perspective?.setViewOffset(
+          view.fullWidth,
+          view.fullHeight,
+          view.offsetX,
+          view.offsetY,
+          view.width,
+          view.height,
+        )
+      }
+      return dataUrl
     })
     return () => onReady(null)
   }, [camera, gl, onReady, scene])

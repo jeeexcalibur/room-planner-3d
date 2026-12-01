@@ -1,8 +1,22 @@
-import type { Design, DesignInput, DesignSummary, User } from '../types/account'
+import type { Design, DesignInput, DesignSummary, SharedDesign, User } from '../types/account'
 import type { FurniturePreset } from '../types/furniture'
 import { apiRequest } from './http'
-import { toDesign, toDesignPayload, toDesignSummary, toFurniturePreset, toUser } from './mappers'
-import type { AuthResponseDto, DesignDto, DesignSummaryDto, FurnitureDto, UserDto } from './types'
+import {
+  toDesign,
+  toDesignPayload,
+  toDesignSummary,
+  toFurniturePreset,
+  toSharedDesign,
+  toUser,
+} from './mappers'
+import type {
+  AuthResponseDto,
+  DesignDto,
+  DesignSummaryDto,
+  FurnitureDto,
+  SharedDesignDto,
+  UserDto,
+} from './types'
 
 export interface AuthResult {
   token: string
@@ -73,4 +87,18 @@ export async function updateDesign(
 
 export async function deleteDesign(id: string): Promise<void> {
   await apiRequest<void>(`/designs/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
+}
+
+/** Hanya is_public yang dikirim supaya tidak menimpa layout yang sedang di-autosave. */
+export async function setDesignPublic(id: string, isPublic: boolean): Promise<Design> {
+  return updateDesign(id, { isPublic })
+}
+
+/** Publik, tanpa token. 404 berarti slug salah atau desain tidak lagi publik. */
+export async function fetchSharedDesign(slug: string, signal?: AbortSignal): Promise<SharedDesign> {
+  const dto = await apiRequest<{ design: SharedDesignDto }>(
+    `/designs/share/${encodeURIComponent(slug)}`,
+    { signal },
+  )
+  return toSharedDesign(dto.design)
 }

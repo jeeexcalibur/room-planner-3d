@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/share/:slug", "destination": "/index.html" }]
+}

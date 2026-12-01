@@ -1,6 +1,6 @@
 // Satu-satunya tempat penerjemahan snake_case API <-> camelCase frontend.
 // JSON `layout` sudah camelCase di kedua sisi dan hanya dibersihkan, tidak diganti namanya.
-import type { Design, DesignInput, DesignSummary, User } from '../types/account'
+import type { Design, DesignInput, DesignSummary, SharedDesign, User } from '../types/account'
 import type { FurniturePreset } from '../types/furniture'
 import { parseLayout } from '../utils/guestStorage'
 import type {
@@ -8,6 +8,7 @@ import type {
   DesignPayloadDto,
   DesignSummaryDto,
   FurnitureDto,
+  SharedDesignDto,
   UserDto,
 } from './types'
 
@@ -67,6 +68,21 @@ export function toDesignSummary(dto: DesignSummaryDto): DesignSummary {
 export function toDesign(dto: DesignDto): Design {
   const summary = toDesignSummary(dto)
   return { ...summary, layout: parseLayout(dto.layout, summary.dimensions) }
+}
+
+export function toSharedDesign(dto: SharedDesignDto): SharedDesign {
+  const dimensions = {
+    roomWidth: dto.room_width,
+    roomLength: dto.room_length,
+    roomHeight: dto.room_height,
+  }
+  return {
+    title: dto.title,
+    dimensions,
+    layout: parseLayout(dto.layout, dimensions),
+    shareSlug: dto.share_slug,
+    updatedAt: dto.updated_at,
+  }
 }
 
 export function toDesignPayload(input: DesignInput): DesignPayloadDto {

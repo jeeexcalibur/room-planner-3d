@@ -2,6 +2,8 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import type { CameraView, RoomDimensionKey, RoomDimensions } from '../../types/room'
 import { ROOM_LIMITS } from '../../types/room'
+import { secondaryButton } from './buttonStyles'
+import { CameraViewButtons } from './CameraViewButtons'
 import { DimensionField } from './DimensionField'
 import { RulerDivider } from './RulerDivider'
 
@@ -20,45 +22,14 @@ interface RoomControlsPanelProps {
   workspacePanel: ReactNode
   onDimensionChange: (key: RoomDimensionKey, value: number) => void
   onViewChange: (view: CameraView) => void
-}
-
-interface CameraButtonProps {
-  active: boolean
-  title: string
-  detail: string
-  ariaLabel: string
-  onClick: () => void
+  onDownloadImage: () => void
+  imageError: string | null
 }
 
 const areaFormatter = new Intl.NumberFormat('id-ID', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 })
-
-function CameraButton({ active, title, detail, ariaLabel, onClick }: CameraButtonProps) {
-  return (
-    <button
-      type='button'
-      onClick={onClick}
-      aria-pressed={active}
-      aria-label={ariaLabel}
-      className={`min-h-12 rounded-lg border px-3 py-2 text-left transition-colors active:translate-y-px motion-reduce:active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
-        active
-          ? 'border-accent bg-accent text-white hover:brightness-95 active:brightness-90'
-          : 'border-line-strong bg-surface text-ink hover:bg-accent-soft active:bg-line/50'
-      }`}
-    >
-      <span className='block text-[13px] font-semibold leading-tight'>{title}</span>
-      <span
-        className={`mt-0.5 block text-[10px] leading-tight ${
-          active ? 'text-white/90' : 'text-muted'
-        }`}
-      >
-        {detail}
-      </span>
-    </button>
-  )
-}
 
 export function RoomControlsPanel({
   dimensions,
@@ -68,6 +39,8 @@ export function RoomControlsPanel({
   workspacePanel,
   onDimensionChange,
   onViewChange,
+  onDownloadImage,
+  imageError,
 }: RoomControlsPanelProps) {
   const [isMobileCollapsed, setIsMobileCollapsed] = useState(false)
   const [tab, setTab] = useState<PanelTab>('room')
@@ -226,22 +199,15 @@ export function RoomControlsPanel({
           <h2 id='camera-heading' className='text-[13px] font-semibold text-ink'>
             Kamera
           </h2>
-          <div className='mt-2 grid grid-cols-2 gap-2'>
-            <CameraButton
-              active={view === 'perspective'}
-              title='3D Perspektif'
-              detail='Kamera miring'
-              ariaLabel='3D Perspektif'
-              onClick={() => onViewChange('perspective')}
-            />
-            <CameraButton
-              active={view === 'top'}
-              title='Tampak Atas'
-              detail='Top-down'
-              ariaLabel='Tampak Atas (Top-Down)'
-              onClick={() => onViewChange('top')}
-            />
-          </div>
+          <CameraViewButtons view={view} onViewChange={onViewChange} />
+          <button type='button' onClick={onDownloadImage} className={`${secondaryButton} mt-2 w-full`}>
+            Unduh gambar PNG
+          </button>
+          {imageError && (
+            <p role='alert' className='mt-1.5 text-[11px] font-medium leading-snug text-danger'>
+              {imageError}
+            </p>
+          )}
         </section>
 
         <p className='mt-4 border-t border-line pt-3 text-[11px] leading-snug text-muted'>

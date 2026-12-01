@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
+import type { ErrorView } from '../../api/errorMessages'
 import type { AccountStatus } from '../../state/useAccount'
 import type { CloudSaveState } from '../../state/useCloudAutosave'
 import type { Workspace } from '../../state/useCloudWorkspace'
 import { primaryButton, secondaryButton, textButton } from '../ui/buttonStyles'
 import { ErrorNotice } from '../ui/ErrorNotice'
+import { ShareSection } from './ShareSection'
 
 interface WorkspacePanelProps {
   workspace: Workspace
@@ -20,6 +22,7 @@ interface WorkspacePanelProps {
   onCloseDesign: () => void
   onRetrySave: () => void
   onLogout: () => void
+  onSetPublic: (isPublic: boolean) => Promise<ErrorView | null>
   onDismissNotice: () => void
   onDismissExpired: () => void
 }
@@ -58,6 +61,7 @@ export function WorkspacePanel({
   onCloseDesign,
   onRetrySave,
   onLogout,
+  onSetPublic,
   onDismissNotice,
   onDismissExpired,
 }: WorkspacePanelProps) {
@@ -131,6 +135,10 @@ export function WorkspacePanel({
           </>
         )}
       </div>
+
+      {isCloud && (
+        <ShareSection key={workspace.design.id} design={workspace.design} onSetPublic={onSetPublic} />
+      )}
 
       {accountStatus !== 'guest' && userEmail && (
         <div className='mt-2 flex items-center justify-between gap-2 border-t border-line pt-1.5'>

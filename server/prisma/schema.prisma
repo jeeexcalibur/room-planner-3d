@@ -1,0 +1,61 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String?
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  designs   Design[]
+  furniture FurnitureCatalog[]
+
+  @@map("users")
+}
+
+model FurnitureCatalog {
+  id         String  @id
+  name       String
+  category   String
+  width      Int
+  depth      Int
+  height     Int
+  color      String
+  isFloorRug Boolean @default(false) @map("is_floor_rug")
+  isPublic   Boolean @default(true) @map("is_public")
+  createdBy  String? @map("created_by") @db.Uuid
+
+  creator User? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([isPublic])
+  @@map("furniture_catalog")
+}
+
+model Design {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  title        String   @db.VarChar(100)
+  roomWidth    Int      @map("room_width")
+  roomLength   Int      @map("room_length")
+  roomHeight   Int      @map("room_height")
+  layout       Json     @db.JsonB
+  shareSlug    String   @unique @map("share_slug") @db.VarChar(12)
+  isPublic     Boolean  @default(false) @map("is_public")
+  thumbnailUrl String?  @map("thumbnail_url")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("designs")
+}

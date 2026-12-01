@@ -3,7 +3,7 @@
 Perencana tata letak kamar berskala nyata di browser. Masukkan ukuran kamar dalam sentimeter, pasang pintu dan jendela, lalu taruh kasur, lemari, dan meja untuk melihat apakah semuanya muat sebelum membeli atau memindahkan barang. Kalau kasur menghalangi ayunan pintu atau menabrak lemari, item itu berubah merah dan muncul peringatan, tapi tetap bisa digeser dan disimpan.
 
 **Demo:** belum tersedia, link akan ditambahkan setelah deploy.
-**API:** belum tersedia, link akan ditambahkan setelah deploy.
+**API:** https://room-planner-3d-api.vercel.app (cek `/health`)
 
 | Desktop | HP (375 px) |
 | :---: | :---: |

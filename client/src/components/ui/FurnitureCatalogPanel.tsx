@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { FURNITURE_CATALOG, FURNITURE_CATEGORY_ORDER } from '../../data/furnitureCatalog'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { FURNITURE_CATEGORY_ORDER } from '../../data/furnitureCatalog'
+import type { CatalogStatus } from '../../state/useFurnitureCatalog'
 import type { FurnitureItem, FurniturePreset } from '../../types/furniture'
 import { RulerDivider } from './RulerDivider'
 
 interface FurnitureCatalogPanelProps {
+  presets: FurniturePreset[]
+  catalogStatus: CatalogStatus
   items: FurnitureItem[]
   selectedItem: FurnitureItem | null
   selectedWarnings: string[] | undefined
@@ -16,10 +19,22 @@ interface FurnitureCatalogPanelProps {
   onDelete: () => void
 }
 
-const CATALOG_GROUPS = FURNITURE_CATEGORY_ORDER.map((category) => ({
-  category,
-  presets: FURNITURE_CATALOG.filter((preset) => preset.category === category),
-}))
+function groupPresets(presets: FurniturePreset[]) {
+  const extra = presets
+    .map((preset) => preset.category)
+    .filter((category, index, all) => !FURNITURE_CATEGORY_ORDER.some((known) => known === category) && all.indexOf(category) === index)
+  return [...FURNITURE_CATEGORY_ORDER, ...extra]
+    .map((category) => ({ category, presets: presets.filter((preset) => preset.category === category) }))
+    .filter((group) => group.presets.length > 0)
+}
+
+const CATALOG_STATUS_TEXT: Record<CatalogStatus, string | null> = {
+  loading: 'Mengambil katalog dari server. Katalog bawaan bisa dipakai sambil menunggu.',
+  waking:
+    'Server sedang bangun dari mode tidur (bisa sekitar satu menit). Katalog bawaan bisa dipakai sambil menunggu.',
+  ready: null,
+  fallback: 'Katalog server tidak terjangkau, jadi yang tampil katalog bawaan.',
+}
 
 interface SnapToggleProps {
   id: string
@@ -88,6 +103,8 @@ function PresetButton({ preset, onAdd }: PresetButtonProps) {
 }
 
 export function FurnitureCatalogPanel({
+  presets,
+  catalogStatus,
   items,
   selectedItem,
   selectedWarnings,
@@ -100,6 +117,8 @@ export function FurnitureCatalogPanel({
   onDelete,
 }: FurnitureCatalogPanelProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const groups = useMemo(() => groupPresets(presets), [presets])
+  const statusText = CATALOG_STATUS_TEXT[catalogStatus]
   const openButtonRef = useRef<HTMLButtonElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const wasMobileOpenRef = useRef(false)
@@ -148,7 +167,7 @@ export function FurnitureCatalogPanel({
           aria-hidden='true'
           className='rounded bg-paper px-1.5 py-0.5 text-[10px] tabular-nums text-muted'
         >
-          {FURNITURE_CATALOG.length}
+          {presets.length}
         </span>
       </button>
 
@@ -184,7 +203,7 @@ export function FurnitureCatalogPanel({
           </div>
           <div className='flex shrink-0 items-center gap-2'>
             <span className='rounded-md border border-line bg-paper px-2 py-1 text-[10px] font-medium tabular-nums text-muted'>
-              {FURNITURE_CATALOG.length} preset
+              {presets.length} preset
             </span>
             <button
               ref={closeButtonRef}
@@ -295,8 +314,11 @@ export function FurnitureCatalogPanel({
               </h3>
               <span className='text-[10px] font-medium text-muted'>pilih untuk tambah</span>
             </div>
+            <p role='status' className='mt-1 text-[11px] leading-snug text-muted empty:hidden'>
+              {statusText ?? ''}
+            </p>
             <div className='mt-3 space-y-4'>
-              {CATALOG_GROUPS.map((group) => (
+              {groups.map((group) => (
                 <div key={group.category}>
                   <h4 className='text-[11px] font-semibold text-muted'>{group.category}</h4>
                   <div className='mt-2 space-y-2'>

@@ -7,7 +7,8 @@ export type FurnitureCategory = 'Tidur' | 'Penyimpanan' | 'Kerja & Santai' | 'La
 export interface FurniturePreset {
   id: string
   name: string
-  category: FurnitureCategory
+  // Katalog server boleh membawa kategori baru; urutan tampil memakai FURNITURE_CATEGORY_ORDER dulu.
+  category: FurnitureCategory | (string & {})
   width: number
   depth: number
   height: number

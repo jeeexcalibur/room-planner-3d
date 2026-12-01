@@ -17,7 +17,7 @@ interface RoomControlsPanelProps {
   view: CameraView
   openingCount: number
   openingsEditor: ReactNode
-  draftNotice: ReactNode
+  workspacePanel: ReactNode
   onDimensionChange: (key: RoomDimensionKey, value: number) => void
   onViewChange: (view: CameraView) => void
 }
@@ -65,7 +65,7 @@ export function RoomControlsPanel({
   view,
   openingCount,
   openingsEditor,
-  draftNotice,
+  workspacePanel,
   onDimensionChange,
   onViewChange,
 }: RoomControlsPanelProps) {
@@ -121,6 +121,7 @@ export function RoomControlsPanel({
       </header>
 
       <div id='room-controls-body' className={isMobileCollapsed ? 'hidden md:block' : 'block'}>
+        {workspacePanel}
         <p className='mt-2 hidden text-[12px] leading-snug text-muted sm:block'>
           Atur ukuran kamar dalam sentimeter, lalu periksa proporsinya dari dua sudut kamera.
         </p>
@@ -251,7 +252,6 @@ export function RoomControlsPanel({
             Seret latar untuk memutar &middot; gulir untuk zoom &middot; seret furnitur untuk memindah
           </span>
         </p>
-        {draftNotice}
       </div>
     </aside>
   )

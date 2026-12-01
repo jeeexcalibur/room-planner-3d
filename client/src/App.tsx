@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AccountDialogs } from './components/account/AccountDialogs'
+import { WorkspacePanel } from './components/account/WorkspacePanel'
 import { RoomScene } from './components/scene/RoomScene'
 import { CollisionBanner } from './components/ui/CollisionBanner'
 import { DraftNotice } from './components/ui/DraftNotice'
@@ -6,6 +8,8 @@ import { FurnitureCatalogPanel } from './components/ui/FurnitureCatalogPanel'
 import { MobileSelectionBar } from './components/ui/MobileSelectionBar'
 import { OpeningsEditor } from './components/ui/OpeningsEditor'
 import { RoomControlsPanel } from './components/ui/RoomControlsPanel'
+import { useCloudWorkspace } from './state/useCloudWorkspace'
+import { useFurnitureCatalog } from './state/useFurnitureCatalog'
 import { useRoomPlanner } from './state/useRoomPlanner'
 import type { FurniturePreset } from './types/furniture'
 import type { CameraView } from './types/room'
@@ -24,6 +28,16 @@ function App() {
   const [gridSnap, setGridSnap] = useState(true)
   const [wallSnap, setWallSnap] = useState(true)
   const [isDragging, setIsDragging] = useState(false)
+
+  const catalog = useFurnitureCatalog()
+
+  const resetSelection = useCallback(() => {
+    setSelectedId(null)
+    setHoveredId(null)
+    setActiveOpeningId(null)
+  }, [])
+  const cloud = useCloudWorkspace(planner, resetSelection)
+  const { account } = cloud
 
   const selectedItem = items.find((item) => item.instanceId === selectedId) ?? null
 
@@ -93,6 +107,7 @@ function App() {
 
       const target = event.target
       if (target instanceof HTMLElement) {
+        if (target.closest('dialog')) return
         const tagName = target.tagName
         if (
           tagName === 'INPUT' ||
@@ -161,11 +176,37 @@ function App() {
             onDeleteWindow={planner.deleteWindow}
           />
         }
-        draftNotice={<DraftNotice loadStatus={planner.loadStatus} saveStatus={planner.saveStatus} />}
+        workspacePanel={
+          <WorkspacePanel
+            workspace={cloud.workspace}
+            accountStatus={account.status}
+            userEmail={account.user?.email ?? null}
+            saveState={cloud.saveState}
+            isOpening={cloud.isOpening}
+            notice={cloud.notice}
+            sessionExpired={account.sessionExpired}
+            localStatus={
+              <DraftNotice
+                loadStatus={planner.loadStatus}
+                saveStatus={planner.saveStatus}
+                signedIn={account.status !== 'guest'}
+              />
+            }
+            onSave={cloud.requestSave}
+            onOpenDesigns={cloud.requestDesigns}
+            onCloseDesign={() => void cloud.closeDesign()}
+            onRetrySave={() => void cloud.retrySave()}
+            onLogout={() => void cloud.logout()}
+            onDismissNotice={cloud.dismissNotice}
+            onDismissExpired={account.dismissExpiredNotice}
+          />
+        }
         onDimensionChange={planner.updateDimension}
         onViewChange={changeView}
       />
       <FurnitureCatalogPanel
+        presets={catalog.presets}
+        catalogStatus={catalog.status}
         items={items}
         selectedItem={selectedItem}
         selectedWarnings={selectedId ? collisions.byItem.get(selectedId) : undefined}
@@ -178,6 +219,7 @@ function App() {
         onDelete={deleteSelected}
       />
       <MobileSelectionBar item={selectedItem} onRotate={rotateSelected} onDelete={deleteSelected} />
+      <AccountDialogs cloud={cloud} draft={planner.draft} />
       <CollisionBanner warnings={collisions.warnings} onSelectItem={setSelectedId} />
       <p className='sr-only' aria-live='polite'>
         Ruangan {dimensions.roomWidth} {'×'} {dimensions.roomLength} {'×'}{' '}

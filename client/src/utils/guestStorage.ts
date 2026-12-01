@@ -62,7 +62,7 @@ function readDimension(value: unknown, limits: { min: number; max: number }) {
   return Math.round(number)
 }
 
-function parseDimensions(value: unknown): RoomDimensions | null {
+export function parseDimensions(value: unknown): RoomDimensions | null {
   if (!isRecord(value)) return null
   const roomWidth = readDimension(value.roomWidth, ROOM_LIMITS.roomWidth)
   const roomLength = readDimension(value.roomLength, ROOM_LIMITS.roomLength)
@@ -171,28 +171,36 @@ function parseList<T>(
   return result
 }
 
+/** Membersihkan JSON `layout` (dari storage maupun API) terhadap ukuran ruangan yang diberikan. */
+export function parseLayout(raw: unknown, dimensions: RoomDimensions): RoomLayout {
+  const layout = isRecord(raw) ? raw : {}
+  return {
+    doors: parseList(layout.doors, (entry) => parseDoor(entry, dimensions), (door) => door.id),
+    windows: parseList(
+      layout.windows,
+      (entry) => parseWindow(entry, dimensions),
+      (opening) => opening.id,
+    ),
+    items: parseList(
+      layout.items,
+      (entry) => parseItem(entry, dimensions),
+      (item) => item.instanceId,
+    ),
+  }
+}
+
 /** Mengembalikan draft yang sudah dibersihkan, atau null jika struktur utamanya tidak bisa dipakai. */
 export function parseGuestDraft(raw: unknown): GuestDraft | null {
   if (!isRecord(raw) || raw.version !== DRAFT_VERSION) return null
   const dimensions = parseDimensions(raw)
   if (!dimensions || !isRecord(raw.layout)) return null
+  return { dimensions, layout: parseLayout(raw.layout, dimensions) }
+}
 
-  return {
-    dimensions,
-    layout: {
-      doors: parseList(raw.layout.doors, (entry) => parseDoor(entry, dimensions), (door) => door.id),
-      windows: parseList(
-        raw.layout.windows,
-        (entry) => parseWindow(entry, dimensions),
-        (opening) => opening.id,
-      ),
-      items: parseList(
-        raw.layout.items,
-        (entry) => parseItem(entry, dimensions),
-        (item) => item.instanceId,
-      ),
-    },
-  }
+/** True jika draft berbeda dari ruangan bawaan, jadi layak ditawarkan untuk disimpan ke akun. */
+export function hasDraftContent(draft: GuestDraft): boolean {
+  const fresh = createDefaultDraft()
+  return JSON.stringify(draft) !== JSON.stringify(fresh)
 }
 
 function getStorage(): Storage | null {
@@ -241,5 +249,13 @@ export function saveGuestDraft(draft: GuestDraft): boolean {
     return true
   } catch {
     return false
+  }
+}
+
+export function clearGuestDraft() {
+  try {
+    getStorage()?.removeItem(STORAGE_KEY)
+  } catch {
+    // Storage diblokir: tidak ada draft yang perlu dihapus.
   }
 }

@@ -24,27 +24,31 @@ function createId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`
 }
 
-function useGuestAutosave(draft: GuestDraft) {
+function useGuestAutosave(draft: GuestDraft, enabled: boolean) {
   const [status, setStatus] = useState<DraftSaveStatus>('idle')
   const latest = useRef(draft)
+  const enabledRef = useRef(enabled)
   const isFirstRun = useRef(true)
 
   useEffect(() => {
     latest.current = draft
+    enabledRef.current = enabled
     // Draft awal baru saja dibaca dari storage; tidak perlu ditulis ulang.
     if (isFirstRun.current) {
       isFirstRun.current = false
       return
     }
+    // Desain akun disimpan ke server, bukan ke draft tamu di browser.
+    if (!enabled) return
     const timer = window.setTimeout(() => {
       setStatus(saveGuestDraft(draft) ? 'saved' : 'error')
     }, AUTOSAVE_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [draft])
+  }, [draft, enabled])
 
   useEffect(() => {
     const flush = () => {
-      saveGuestDraft(latest.current)
+      if (enabledRef.current) saveGuestDraft(latest.current)
     }
     window.addEventListener('pagehide', flush)
     return () => window.removeEventListener('pagehide', flush)
@@ -63,7 +67,16 @@ export function useRoomPlanner() {
 
   const layout = useMemo<RoomLayout>(() => ({ doors, windows, items }), [doors, windows, items])
   const draft = useMemo<GuestDraft>(() => ({ dimensions, layout }), [dimensions, layout])
-  const saveStatus = useGuestAutosave(draft)
+  const [persistLocally, setPersistLocally] = useState(true)
+  const saveStatus = useGuestAutosave(draft, persistLocally)
+
+  /** Mengganti seluruh isi editor, misalnya saat membuka desain dari akun. */
+  const replaceDraft = useCallback((next: GuestDraft) => {
+    setDimensions(next.dimensions)
+    setDoors(next.layout.doors)
+    setWindows(next.layout.windows)
+    setItems(next.layout.items)
+  }, [])
 
   // Saat ruangan mengecil, hanya titik tengah item yang ditarik ke dalam lantai;
   // badan item yang menembus dinding ditandai oleh deteksi tabrakan, bukan digeser.
@@ -248,8 +261,11 @@ export function useRoomPlanner() {
   return {
     dimensions,
     layout,
+    draft,
     loadStatus,
     saveStatus,
+    replaceDraft,
+    setPersistLocally,
     updateDimension,
     addItem,
     moveItem,
